@@ -212,9 +212,15 @@ importers:
 
   packages/collector:
     dependencies:
+      '@precious-tokens/core':
+        specifier: workspace:*
+        version: link:../core
       '@precious-tokens/statusline':
         specifier: workspace:*
         version: link:../statusline
+      chokidar:
+        specifier: ^6.0.1
+        version: 6.0.1
 
   packages/core: {}
 
@@ -825,6 +831,10 @@ packages:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
 
+  chokidar@6.0.1:
+    resolution: {integrity: sha512-DdCUGv60+pqzfkIoaZhg1n+tbyRB7BpSoBgcTX0d+rIVjrOqOC0VjBjkqMN207DzuCyzSpKOS4rqNCTS7VMCpA==}
+    engines: {node: '>= 20.19.0'}
+
   cross-spawn@7.1.2:
     resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
@@ -1185,6 +1195,10 @@ packages:
   qified@0.13.4:
     resolution: {integrity: sha512-LaDq8WI96p84Ep/TLtUevOKqrf5SNG1F/tGWIqNvWXpJVUoxED4BFYEs0aPxqDGTkHhp8flRhVzIEiO7F9GOPA==}
     engines: {node: '>=22'}
+
+  readdirp@5.1.1:
+    resolution: {integrity: sha512-Kko+Y5XQ6fM+Ce3dq3m9YGxnacYZYl9cA1wZjaF3Vbry2L3i1qVg8+CAgNPsXRArPMUMCaOR7oa9Nqntc43JKA==}
+    engines: {node: '>= 20.19.0'}
 
   resolve-pkg-maps@1.0.0:
     resolution: {integrity: sha512-seS2Tj26TBVOC2NIc2rOe2y2ZO7efxITtLZcGSOnHHNOQ7CkiUBfw0Iw2ck6xkIhPwLhKNLS8BO+hEpngQlqzw==}
@@ -1865,6 +1879,10 @@ snapshots:
 
   chai@6.3.0: {}
 
+  chokidar@6.0.1:
+    dependencies:
+      readdirp: 5.1.1
+
   cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
@@ -2231,6 +2249,8 @@ snapshots:
   qified@0.13.4:
     dependencies:
       hookified: 3.3.1
+
+  readdirp@5.1.1: {}
 
   resolve-pkg-maps@1.0.0: {}
 

@@ -73,9 +73,11 @@ static file table (both small and unit tested).
 ## Consequences
 
 - The UI must be loaded from the daemon itself (same origin). In
-  development, Vite proxies `/api` to the daemon, and the daemon's
-  allowed origins include the Vite dev server only when started with
-  `--dev`. Vite keeps its defaults (no `server.host`, no
+  development, Vite proxies `/api` to the daemon, keeping the browser's
+  `Host` and `Origin`, so the daemon accepts the Vite dev server's
+  `127.0.0.1:5173` and `localhost:5173` as hosts only when started with
+  `--dev`. In every mode an `Origin`, when sent, must be exactly
+  `http://` plus the request's `Host`. Vite keeps its defaults (no `server.host`, no
   `allowedHosts: true`), which apply the same Host check to the dev
   server.
 - A desktop shell (M4) either loads the UI from the daemon URL or talks

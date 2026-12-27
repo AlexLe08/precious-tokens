@@ -2,7 +2,9 @@
 // precious-tokens: the command-line entry point.
 
 import { fileURLToPath } from "node:url";
+import { startDaemon } from "./daemon.ts";
 import { resolvePaths } from "./paths.ts";
+import { DEFAULT_PORT } from "./server.ts";
 import {
   installStatusLine,
   uninstallStatusLine,
@@ -11,6 +13,9 @@ import {
 const usage = `Usage: precious-tokens <command>
 
 Commands:
+  start [--port N] [--dev]
+                        Run the collector and its dashboard on 127.0.0.1
+                        (port ${DEFAULT_PORT}, or PRECIOUS_TOKENS_PORT)
   install-statusline    Send Claude Code's status line data to precious-tokens,
                         keeping your own status line
   uninstall-statusline  Put your previous status line back
@@ -19,6 +24,41 @@ Commands:
 async function main(argv: string[]): Promise<number> {
   const paths = resolvePaths();
   switch (argv[0]) {
+    case "start": {
+      const portFlag = argv.indexOf("--port");
+      const port = Number(
+        portFlag >= 0
+          ? argv[portFlag + 1]
+          : process.env.PRECIOUS_TOKENS_PORT || DEFAULT_PORT,
+      );
+      if (!Number.isInteger(port) || port < 0 || port > 65535) {
+        console.error("The port must be a whole number from 0 to 65535.");
+        return 2;
+      }
+      const daemon = await startDaemon({
+        paths,
+        port,
+        dev: argv.includes("--dev"),
+        staticDir: fileURLToPath(
+          new URL("../../renderer/dist/", import.meta.url),
+        ),
+      }).catch((error: unknown) => {
+        if ((error as NodeJS.ErrnoException).code === "EADDRINUSE") {
+          throw new Error(
+            `Port ${port} is in use: is precious-tokens already running? Use --port to pick another.`,
+          );
+        }
+        throw error;
+      });
+      console.log(`precious-tokens is running at ${daemon.url}`);
+      console.log(`Watching ${paths.spool}`);
+      await new Promise<void>((resolve) => {
+        process.once("SIGINT", resolve);
+        process.once("SIGTERM", resolve);
+      });
+      await daemon.stop();
+      return 0;
+    }
     case "install-statusline": {
       const forwarder = fileURLToPath(
         import.meta.resolve("@precious-tokens/statusline/forwarder.sh"),

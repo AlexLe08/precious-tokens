@@ -1,6 +1,14 @@
 {
-  // The collector daemon gets a launch configuration when it exists (M1).
   // To debug a test, run its command in a JavaScript Debug Terminal.
   "version": "0.2.0",
-  "configurations": []
+  "configurations": [
+    {
+      "name": "Run the collector",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/packages/collector/src/cli.ts",
+      "args": ["start"],
+      "skipFiles": ["<node_internals>/**"]
+    }
+  ]
 }

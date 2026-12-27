@@ -10,12 +10,15 @@ Not packaged yet; from a clone (see Getting started below):
 # send Claude Code's status line data to precious-tokens (your own status
 # line keeps showing; a backup of settings.json is kept)
 pnpm cli install-statusline
+# run the collector and its dashboard on http://127.0.0.1:41437/
+pnpm start
 # put things back as they were
 pnpm cli uninstall-statusline
 ```
 
 Each Claude Code response then saves its status line data to
-`~/.precious-tokens/spool/`; nothing leaves your machine
+`~/.precious-tokens/spool/`, which the collector watches; the
+collector only listens on 127.0.0.1 and nothing leaves your machine
 ([decision 0011](docs/decisions/0011-status-line-ingestion-through-a-spool.md)).
 
 ## Getting started
