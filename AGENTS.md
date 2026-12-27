@@ -43,9 +43,11 @@ record.
   dependencies may run install scripts; when an install fails on a new
   one, read what its script does before `pnpm approve-builds` allows it.
 - A pnpm workspace ([decision 0010](docs/decisions/0010-workspace-layout-and-tooling.md)):
-  `packages/core` (shared model), `packages/collector` (Node daemon),
-  `packages/statusline` (POSIX shell forwarder), `packages/renderer`
-  (Vite). Node runs the Node packages' source directly (type
+  `packages/core` (shared model), and, as M1 adds them,
+  `packages/collector` (Node daemon), `packages/statusline` (POSIX shell
+  forwarder) and `packages/renderer` (Vite). Every TypeScript package
+  defines `typecheck: tsc --noEmit`; `pnpm typecheck` skips a package
+  without one. Node runs the Node packages' source directly (type
   stripping), so nothing is built first. Root scripts cover every
   package; `pnpm --filter <package> <script>` runs one package's.
 - `pnpm lint`: ESLint with typescript-eslint's recommended rules, plus
