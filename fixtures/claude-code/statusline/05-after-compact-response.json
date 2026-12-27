@@ -1,0 +1,73 @@
+{
+  "session_id": "91f26597-a357-4529-808d-2255565e95ac",
+  "transcript_path": "/Users/example/.claude/projects/-Users-example-projects-demo/91f26597-a357-4529-808d-2255565e95ac.jsonl",
+  "cwd": "/Users/example/projects/demo",
+  "prompt_id": "dea9ff7e-9cf9-4455-b468-66d1daf5a300",
+  "effort": {
+    "level": "medium"
+  },
+  "model": {
+    "id": "claude-opus-5-5",
+    "display_name": "Opus 5.5"
+  },
+  "workspace": {
+    "current_dir": "/Users/example/projects/demo",
+    "project_dir": "/Users/example/projects/demo",
+    "added_dirs": []
+  },
+  "version": "2.1.358",
+  "output_style": {
+    "name": "default"
+  },
+  "cost": {
+    "total_cost_usd": 0.3369188,
+    "total_duration_ms": 71920,
+    "total_api_duration_ms": 4714,
+    "total_lines_added": 0,
+    "total_lines_removed": 0
+  },
+  "context_window": {
+    "total_input_tokens": 28834,
+    "total_output_tokens": 4,
+    "context_window_size": 1000000,
+    "current_usage": {
+      "input_tokens": 2,
+      "output_tokens": 4,
+      "cache_creation_input_tokens": 10972,
+      "cache_read_input_tokens": 17860
+    },
+    "used_percentage": 3,
+    "remaining_percentage": 97
+  },
+  "exceeds_200k_tokens": false,
+  "prompt_cache": {
+    "warm": true,
+    "caching_observed": true,
+    "ttl": "1h",
+    "expires_at": 1798359825,
+    "requests": 2,
+    "misses": 0,
+    "expected_rebuilds": 1,
+    "hit_ratio": 0.313602921809977,
+    "cache_write_tokens": 39087,
+    "miss_recache_tokens": 0,
+    "last_miss_at": null,
+    "last_miss_cause": null,
+    "miss_causes": {},
+    "recache_tokens_if_cold": 28834
+  },
+  "fast_mode": false,
+  "thinking": {
+    "enabled": true
+  },
+  "rate_limits": {
+    "five_hour": {
+      "used_percentage": 7,
+      "resets_at": 1798365000
+    },
+    "seven_day": {
+      "used_percentage": 37,
+      "resets_at": 1798405200
+    }
+  }
+}

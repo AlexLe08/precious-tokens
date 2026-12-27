@@ -2,6 +2,22 @@
 
 A local, privacy-first visualizer for AI coding tool usage: context window fill, rate-limit windows and token totals, shown as plain stats or playful animated themes. Reads only files the AI tools already write; nothing leaves the machine.
 
+## Using it
+
+Not packaged yet; from a clone (see Getting started below):
+
+```sh
+# send Claude Code's status line data to precious-tokens (your own status
+# line keeps showing; a backup of settings.json is kept)
+pnpm cli install-statusline
+# put things back as they were
+pnpm cli uninstall-statusline
+```
+
+Each Claude Code response then saves its status line data to
+`~/.precious-tokens/spool/`; nothing leaves your machine
+([decision 0011](docs/decisions/0011-status-line-ingestion-through-a-spool.md)).
+
 ## Getting started
 
 Node 26 (the current LTS), which `.nvmrc` names: `mise install` with

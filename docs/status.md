@@ -6,8 +6,9 @@ The agent that just worked replaces the fields below in every commit
 
 - Updated: 2026-12-27 by claude
 - Issue: none
-- Branch: claude/build-workspace-core
-- Done: pnpm workspace (`packages/*`), `packages/core` with the
-  normalized model and view helpers (100% covered); starter code removed.
-- Next: status line forwarder + installer (M1-b).
+- Branch: claude/feat-statusline-forwarder
+- Done: POSIX sh forwarder (`packages/statusline/forwarder.sh`), tested
+  under sh, dash and bash with real payload fixtures; `precious-tokens
+install-statusline` / `uninstall-statusline` in `packages/collector`.
+- Next: collector daemon + Claude Code live adapter (M1-c).
 - Open questions: none

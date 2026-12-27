@@ -1,0 +1,17 @@
+{
+  "name": "@precious-tokens/collector",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The precious-tokens daemon and command-line interface.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "precious-tokens": "./src/cli.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@precious-tokens/statusline": "workspace:*"
+  }
+}
