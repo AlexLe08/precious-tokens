@@ -114,8 +114,6 @@ See each decision record's Consequences. The main ones:
 - A project-level `statusLine` hides that project's live data (the
   installer warns about this).
 - The burn rate is only as fine as the 15-minute buckets.
-- Snowfall doesn't refit its canvas on a device pixel ratio change (in
-  the roadmap's Next up).
 
 ## Next
 

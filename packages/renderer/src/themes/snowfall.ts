@@ -108,6 +108,7 @@ export function snowfallTheme(now: () => number = Date.now): Theme {
   let ctx: ThemeContext | null = null;
   let canvas: HTMLCanvasElement | null = null;
   let resize: ResizeObserver | null = null;
+  let stopWatchingRatio: (() => void) | null = null;
   let view: ThemeView | null = null;
   let flakes: Flake[] = [];
   const rand = random(7);
@@ -132,6 +133,25 @@ export function snowfallTheme(now: () => number = Date.now): Theme {
     canvas.width = Math.round(w * ratio);
     canvas.height = Math.round(h * ratio);
     draw();
+  }
+
+  // A ResizeObserver doesn't fire when only the pixel ratio changes (the
+  // window moved to a display with another density, or the page was
+  // zoomed without its CSS size changing), and the canvas would then be
+  // stretched and blurry. A resolution query matches only the ratio it
+  // was made for, so after each change it is made again for the new one.
+  function watchRatio(): void {
+    stopWatchingRatio?.();
+    stopWatchingRatio = null;
+    if (typeof globalThis.matchMedia !== "function") return;
+    const ratio = globalThis.devicePixelRatio || 1;
+    const query = globalThis.matchMedia(`(resolution: ${ratio}dppx)`);
+    const changed = (): void => {
+      fitCanvas();
+      watchRatio();
+    };
+    query.addEventListener("change", changed);
+    stopWatchingRatio = () => query.removeEventListener("change", changed);
   }
 
   function makeFlake(anywhere: boolean): Flake {
@@ -404,6 +424,7 @@ export function snowfallTheme(now: () => number = Date.now): Theme {
         resize = new ResizeObserver(fitCanvas);
         resize.observe(canvas);
       }
+      watchRatio();
       fitCanvas();
     },
     update(next) {
@@ -429,6 +450,8 @@ export function snowfallTheme(now: () => number = Date.now): Theme {
     },
     unmount() {
       resize?.disconnect();
+      stopWatchingRatio?.();
+      stopWatchingRatio = null;
       if (clearSkyTimer) clearTimeout(clearSkyTimer);
       clearSkyTimer = null;
       canvas?.remove();
