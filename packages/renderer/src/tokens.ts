@@ -34,7 +34,7 @@ const dateFormat = new Intl.DateTimeFormat(undefined, {
 });
 
 /** How a point's start is named: its hour, or its day. */
-export function pointLabel(history: History, point: HistoryPoint): string {
+function pointLabel(history: History, point: HistoryPoint): string {
   if (history.step === "hour") return hourFormat.format(point.start);
   return (history.range === "7d" ? dayFormat : dateFormat).format(point.start);
 }

@@ -175,12 +175,12 @@ deleted.
 `node:http` on `127.0.0.1` (port 41437 by default, `PRECIOUS_TOKENS_PORT`
 to change it), read-only:
 
-| Route                  | Returns                                                                    |
-| ---------------------- | -------------------------------------------------------------------------- |
-| `GET /api/state`       | The current `UsageState`                                                   |
-| `GET /api/events`      | Server-Sent Events: `state` (full `UsageState`) and `usage-event` messages |
-| `GET /api/history?...` | Aggregates from the history store (M3)                                     |
-| `GET /*`               | The built renderer, from the same origin                                   |
+| Route                                 | Returns                                                                                                                                                         |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/state`                      | The current `UsageState`                                                                                                                                        |
+| `GET /api/events`                     | Server-Sent Events: `state` (full `UsageState`) and `usage-event` messages                                                                                      |
+| `GET /api/history?range=24h\|7d\|30d` | Token history (`History` in `packages/core/src/history.ts`): points per local hour (24h) or day, with each model's share; any other parameter or value is a 400 |
+| `GET /*`                              | The built renderer, from the same origin                                                                                                                        |
 
 Every request must carry a `Host` of `127.0.0.1:<port>` or
 `localhost:<port>` (blocks DNS rebinding). Requests whose
@@ -260,6 +260,7 @@ interface Theme {
 interface ThemeContext {
   reducedMotion: boolean; // live, from prefers-reduced-motion
   requestFrame(cb: (t: number) => void): void; // the engine's frame scheduler
+  history(range: "24h" | "7d" | "30d"): Promise<History | null>; // for charts
 }
 ```
 
