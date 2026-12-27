@@ -3,7 +3,7 @@ import type { Theme, ThemeContext } from "@precious-tokens/core/theme";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FRAME_MS, STORAGE_KEY, ThemeEngine } from "./engine.ts";
 import { mountPicker } from "./picker.ts";
-import { textLayerLines } from "./text-layer.ts";
+import { renderTextLayer } from "./text-layer.ts";
 
 const now = 1_798_357_000_000;
 
@@ -241,6 +241,63 @@ describe("ThemeEngine", () => {
     expect(a.ctx()?.reducedMotion).toBe(true);
   });
 
+  it("keeps switching theme when storage refuses", () => {
+    const refusing = {
+      getItem: () => {
+        throw new Error("blocked");
+      },
+      setItem: () => {
+        throw new Error("full");
+      },
+    };
+    const { engine } = setup({ storage: refusing as never });
+    engine.start();
+    expect(engine.current?.manifest.id).toBe("alpha");
+    engine.select("beta");
+    expect(engine.current?.manifest.id).toBe("beta");
+  });
+
+  it("keeps running frames when one callback throws", () => {
+    const { engine, a } = setup();
+    engine.start();
+    const errors = vi
+      .spyOn(globalThis, "reportError")
+      .mockImplementation(() => undefined);
+    const seen: number[] = [];
+    a.ctx()?.requestFrame(() => {
+      throw new Error("theme bug");
+    });
+    a.ctx()?.requestFrame((t) => {
+      seen.push(t);
+      a.ctx()?.requestFrame((t2) => seen.push(t2));
+    });
+    runFrame(1_000);
+    runFrame(1_000 + FRAME_MS);
+    expect(seen).toEqual([1_000, 1_000 + FRAME_MS]);
+    expect(errors).toHaveBeenCalledTimes(1);
+    errors.mockRestore();
+  });
+
+  it("ignores frames asked for by a theme after it was unmounted", () => {
+    const { engine, a } = setup();
+    engine.start();
+    const old = a.ctx();
+    engine.select("beta");
+    const seen: number[] = [];
+    old?.requestFrame((t) => seen.push(t));
+    runFrame(1_000);
+    expect(seen).toEqual([]);
+    expect(frames).toHaveLength(0);
+  });
+
+  it("exposes the view the theme drew", () => {
+    const { engine } = setup();
+    engine.start();
+    expect(engine.view).toBeNull();
+    engine.setState(state);
+    expect(engine.view?.focus?.id).toBe("s");
+  });
+
   it("needs at least one theme", () => {
     expect(
       () =>
@@ -256,7 +313,11 @@ describe("ThemeEngine", () => {
 
 describe("text layer", () => {
   it("says when there is no session", () => {
-    expect(textLayerLines(stateless())).toEqual(["No Claude Code session yet"]);
+    const el = document.createElement("section");
+    renderTextLayer(el, stateless());
+    expect([...el.querySelectorAll("li")].map((li) => li.textContent)).toEqual([
+      "No Claude Code session yet",
+    ]);
   });
 
   function stateless() {

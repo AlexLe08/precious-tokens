@@ -38,6 +38,8 @@ export class ThemeEngine {
   #view: ThemeView | null = null;
   #frameCallbacks: Array<(time: number) => void> = [];
   #frameScheduled = false;
+  /** Bumped on every mount, so an unmounted theme's context goes inert. */
+  #generation = 0;
   #lastFrame = Number.NEGATIVE_INFINITY;
   #now: () => number;
   #raf: (callback: FrameRequestCallback) => number;
@@ -64,9 +66,19 @@ export class ThemeEngine {
     return this.#theme;
   }
 
+  /** The view the current theme last drew. */
+  get view(): ThemeView | null {
+    return this.#view;
+  }
+
   /** Shows the saved theme, or the first one. */
   start(): void {
-    const saved = this.#options.storage?.getItem(STORAGE_KEY) ?? null;
+    let saved: string | null = null;
+    try {
+      saved = this.#options.storage?.getItem(STORAGE_KEY) ?? null;
+    } catch {
+      // Blocked storage only means the choice isn't remembered.
+    }
     const theme =
       this.themes.find((t) => t.manifest.id === saved) ?? this.themes[0];
     if (theme) this.#mount(theme);
@@ -76,8 +88,12 @@ export class ThemeEngine {
   select(id: string): void {
     const theme = this.themes.find((t) => t.manifest.id === id);
     if (!theme || theme === this.#theme) return;
-    this.#options.storage?.setItem(STORAGE_KEY, id);
     this.#mount(theme);
+    try {
+      this.#options.storage?.setItem(STORAGE_KEY, id);
+    } catch {
+      // Full or blocked storage: the theme still switches, just isn't kept.
+    }
   }
 
   setState(state: UsageState): void {
@@ -102,6 +118,7 @@ export class ThemeEngine {
   #mount(theme: Theme): void {
     this.#theme?.unmount();
     this.#frameCallbacks = [];
+    this.#generation++;
     const { stage, textLayer } = this.#options;
     stage.replaceChildren();
     stage.dataset.theme = theme.manifest.id;
@@ -115,11 +132,13 @@ export class ThemeEngine {
 
   #context(): ThemeContext {
     const query = this.#options.reducedMotionQuery;
+    const generation = this.#generation;
     return {
       get reducedMotion() {
         return query?.matches ?? false;
       },
       requestFrame: (callback) => {
+        if (generation !== this.#generation) return;
         this.#frameCallbacks.push(callback);
         this.#schedule();
       },
@@ -140,7 +159,14 @@ export class ThemeEngine {
       this.#lastFrame = time;
       const callbacks = this.#frameCallbacks;
       this.#frameCallbacks = [];
-      for (const callback of callbacks) callback(time);
+      for (const callback of callbacks) {
+        // One theme bug mustn't stop every later frame.
+        try {
+          callback(time);
+        } catch (error) {
+          reportError(error);
+        }
+      }
     }
     this.#schedule();
   }

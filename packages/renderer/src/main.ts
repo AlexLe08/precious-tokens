@@ -52,7 +52,7 @@ connect("/api/events", {
   onState(next) {
     engine.setState(next);
     stage.setAttribute("aria-busy", "false");
-    const focus = next.providers[0]?.sessions[0];
+    const focus = engine.view?.focus;
     document.title = focus
       ? `ctx ${percent(focus.contextUsedPct)} · precious-tokens`
       : "precious-tokens";

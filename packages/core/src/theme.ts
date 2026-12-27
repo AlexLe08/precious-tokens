@@ -1,9 +1,9 @@
-/// <reference lib="dom" />
 // The contract between the renderer's theme engine and a theme
 // (docs/ARCHITECTURE.md, "Renderer and themes"). A theme is written
 // against this file and the view alone. Its own entry point
-// (@precious-tokens/core/theme), because it needs DOM types and the
-// Node packages never import it.
+// (@precious-tokens/core/theme), because it needs DOM types: core's
+// tsconfig leaves it out, so the rest of core keeps no browser globals,
+// and the renderer, which has the DOM types, checks it.
 
 import type { UsageEvent } from "./model.ts";
 import type { ThemeView } from "./view.ts";
