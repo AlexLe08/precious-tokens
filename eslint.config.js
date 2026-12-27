@@ -16,7 +16,15 @@ export default defineConfig([
     // A promise nobody awaits or catches becomes an unhandled rejection,
     // which crashes the Node process. These rules need type information.
     files: ["packages/*/src/**/*.ts"],
-    languageOptions: { parserOptions: { projectService: true } },
+    languageOptions: {
+      parserOptions: {
+        projectService: {
+          // Core's tsconfig leaves the theme contract out (it needs DOM
+          // types; the renderer typechecks it), so lint it on its own.
+          allowDefaultProject: ["packages/core/src/theme.ts"],
+        },
+      },
+    },
     rules: {
       "@typescript-eslint/no-floating-promises": "error",
       "@typescript-eslint/no-misused-promises": "error",

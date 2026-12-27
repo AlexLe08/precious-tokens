@@ -5,5 +5,7 @@
     "lib": ["es2024"],
     "types": []
   },
-  "include": ["src"]
+  "include": ["src"],
+  // Needs DOM types; packages/renderer typechecks it.
+  "exclude": ["src/theme.ts"]
 }
