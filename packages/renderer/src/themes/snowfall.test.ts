@@ -64,7 +64,7 @@ function context(reducedMotion: boolean) {
 }
 
 /** jsdom has no canvas; this records what the theme draws. */
-let texts: Array<{ text: string; color: unknown }>;
+let texts: Array<{ text: string; color: unknown; y: number }>;
 let gradients: string[][];
 beforeEach(() => {
   texts = [];
@@ -88,8 +88,8 @@ beforeEach(() => {
     lineTo() {},
     closePath() {},
     strokeText() {},
-    fillText(text: string) {
-      texts.push({ text, color: g.fillStyle });
+    fillText(text: string, _x: number, y: number) {
+      texts.push({ text, color: g.fillStyle, y });
     },
     createLinearGradient() {
       const stops: string[] = [];
@@ -201,6 +201,37 @@ describe("snowfallTheme", () => {
       sessionId: "s",
       at: now,
     });
+  });
+
+  it("keeps the snowman's label in view on a deep drift", () => {
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(400);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(700);
+    const theme = snowfallTheme(() => now);
+    theme.mount(document.createElement("div"), context(true).ctx);
+    const weekly: LimitWindow = {
+      kind: "weekly",
+      usedPct: 97,
+      resetsAt: now + 1,
+      stale: false,
+    };
+    theme.update(buildThemeView(state(97, [weekly]), now), null);
+    const label = texts.find((t) => t.text.startsWith("Week"));
+    expect(label?.y).toBeGreaterThanOrEqual(22);
+  });
+
+  it("brings the snow back when the clear morning ends", () => {
+    vi.useFakeTimers();
+    let time = now;
+    const theme = snowfallTheme(() => time);
+    theme.mount(document.createElement("div"), context(true).ctx);
+    theme.update(buildThemeView(state(40), now), null);
+    theme.onEvent?.({ type: "limitReset", provider: "p", kind: "5h", at: now });
+    texts = [];
+    time = now + CLEAR_SKY_MS + 100;
+    vi.advanceTimersByTime(CLEAR_SKY_MS + 100);
+    expect(drawn().some((t) => t.startsWith("Storm (5h)"))).toBe(true);
+    theme.unmount();
+    vi.useRealTimers();
   });
 
   it("animates on the engine's frames with full motion", () => {

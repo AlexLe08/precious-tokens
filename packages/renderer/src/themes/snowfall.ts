@@ -115,6 +115,7 @@ export function snowfallTheme(now: () => number = Date.now): Theme {
   // after /compact the drift melts down rather than vanishing.
   const shown: Shown = { context: null, weekly: null };
   let clearSkyUntil = 0;
+  let clearSkyTimer: ReturnType<typeof setTimeout> | null = null;
   /** The sky, painted once per size and time of day, then copied each frame. */
   let skyCache: { key: string; image: HTMLCanvasElement } | null = null;
   let lastTime = 0;
@@ -284,9 +285,11 @@ export function snowfallTheme(now: () => number = Date.now): Theme {
   ): void {
     const weekly = view?.limits.weekly;
     if (!weekly) return;
-    const height = snowmanHeight(shown.weekly, h);
     const x = w * 0.78;
     const base = driftTop(shown.context, h) + 6;
+    // On a deep drift there is less sky: keep the head and label in view.
+    const room = Math.max(0, base - 48);
+    const height = Math.min(snowmanHeight(shown.weekly, h), room);
     const radii = [0.22, 0.16, 0.11].map((r) => r * height);
     let y = base;
     for (const r of radii) {
@@ -329,7 +332,7 @@ export function snowfallTheme(now: () => number = Date.now): Theme {
       g,
       `Week ${percent(pct)}${icon(pct)}`,
       x,
-      headY - head - 6,
+      Math.max(22, headY - head - 6),
       levelColor(pct),
     );
     g.textAlign = "start";
@@ -415,9 +418,19 @@ export function snowfallTheme(now: () => number = Date.now): Theme {
       clearSkyUntil = now() + CLEAR_SKY_MS;
       syncFlakes();
       draw();
+      // Bring the snow back when the morning is over, without waiting
+      // for the next update (with reduced motion nothing else redraws).
+      if (clearSkyTimer) clearTimeout(clearSkyTimer);
+      clearSkyTimer = setTimeout(() => {
+        clearSkyTimer = null;
+        syncFlakes();
+        draw();
+      }, CLEAR_SKY_MS + 50);
     },
     unmount() {
       resize?.disconnect();
+      if (clearSkyTimer) clearTimeout(clearSkyTimer);
+      clearSkyTimer = null;
       canvas?.remove();
       resize = null;
       canvas = null;
