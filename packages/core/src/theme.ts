@@ -5,6 +5,7 @@
 // tsconfig leaves it out, so the rest of core keeps no browser globals,
 // and the renderer, which has the DOM types, checks it.
 
+import type { History, HistoryRange } from "./history.ts";
 import type { UsageEvent } from "./model.ts";
 import type { ThemeView } from "./view.ts";
 
@@ -33,6 +34,12 @@ export interface ThemeContext {
    * requestAnimationFrame, call it again from the callback to animate.
    */
   requestFrame(callback: (time: number) => void): void;
+  /**
+   * Token history over a range, for charts; null when it can't be had
+   * (no collector, or an old one). Fetch it when the view's tokensToday
+   * changes, not on every update.
+   */
+  history(range: HistoryRange): Promise<History | null>;
 }
 
 export interface Theme {

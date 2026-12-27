@@ -4,6 +4,7 @@
 import { createHistoryAdapter } from "./claude-code/history.ts";
 import { createLiveAdapter } from "./claude-code/live.ts";
 import { HistoryDb } from "./history/db.ts";
+import { historyFor } from "./history/query.ts";
 import type { Paths } from "./paths.ts";
 import { startServer } from "./server.ts";
 import { UsageStore } from "./store.ts";
@@ -42,6 +43,7 @@ export async function startDaemon(options: DaemonOptions): Promise<Daemon> {
       port: options.port,
       dev: options.dev,
       staticDir: options.staticDir,
+      history: (range) => historyFor(db, "claude-code", range, Date.now()),
     });
     return {
       url: server.url,

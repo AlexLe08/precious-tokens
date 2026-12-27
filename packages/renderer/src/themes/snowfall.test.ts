@@ -59,6 +59,7 @@ function context(reducedMotion: boolean) {
   const ctx: ThemeContext = {
     reducedMotion,
     requestFrame: (cb) => frames.push(cb),
+    history: async () => null,
   };
   return { ctx, frames };
 }

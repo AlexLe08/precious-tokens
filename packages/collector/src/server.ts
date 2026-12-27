@@ -10,6 +10,11 @@ import {
 import { readdir, readFile } from "node:fs/promises";
 import { extname, join, relative, sep } from "node:path";
 import type { UsageStore } from "./store.ts";
+import {
+  isHistoryRange,
+  type History,
+  type HistoryRange,
+} from "@precious-tokens/core";
 
 export const DEFAULT_PORT = 41437;
 /** The Vite dev server, allowed only with --dev. */
@@ -110,6 +115,8 @@ export interface ServerOptions {
   dev?: boolean;
   /** The renderer's build output, or null when there is none. */
   staticDir?: string | null;
+  /** Token history for a range; without it /api/history is 404. */
+  history?: (range: HistoryRange) => History;
 }
 
 export interface RunningServer {
@@ -169,7 +176,7 @@ export async function startServer(
       send(res, 405, "text/plain; charset=utf-8", "Method not allowed");
       return;
     }
-    const path = (req.url ?? "/").split("?")[0] ?? "/";
+    const [path = "/", query = ""] = (req.url ?? "/").split("?");
 
     if (path === "/api/state") {
       send(
@@ -177,6 +184,27 @@ export async function startServer(
         200,
         "application/json; charset=utf-8",
         JSON.stringify(store.snapshot()),
+        head,
+      );
+      return;
+    }
+    if (path === "/api/history" && options.history) {
+      // One known parameter with one of three known values; anything
+      // else is refused rather than guessed at.
+      const params = new URLSearchParams(query);
+      const range = params.get("range") ?? "24h";
+      if (
+        !isHistoryRange(range) ||
+        [...params.keys()].some((k) => k !== "range")
+      ) {
+        send(res, 400, "text/plain; charset=utf-8", "Bad range", head);
+        return;
+      }
+      send(
+        res,
+        200,
+        "application/json; charset=utf-8",
+        JSON.stringify(options.history(range)),
         head,
       );
       return;

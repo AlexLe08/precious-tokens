@@ -1,6 +1,7 @@
 // The renderer's entry: connects to the collector and hands what it
 // sends to the theme engine.
 
+import type { History } from "@precious-tokens/core";
 import { Announcer } from "./announcer.ts";
 import { connect, type ConnectionStatus } from "./connection.ts";
 import { ThemeEngine } from "./engine.ts";
@@ -45,6 +46,10 @@ const engine = new ThemeEngine({
   themes: [dashboardTheme(), snowfallTheme(), rpgTheme()],
   storage: storage(),
   reducedMotionQuery: window.matchMedia("(prefers-reduced-motion: reduce)"),
+  history: async (range) => {
+    const response = await fetch(`/api/history?range=${range}`);
+    return response.ok ? ((await response.json()) as History) : null;
+  },
 });
 engine.start();
 mountPicker(
