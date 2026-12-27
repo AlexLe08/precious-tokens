@@ -10,12 +10,13 @@ import type {
 export const IDLE_AFTER_MS = 30 * 60 * 1000;
 
 /**
- * The window as it stands at `now`: once its reset time has passed it is
- * reset (0%) and stale until the provider reports again.
+ * The window as it stands at `now`: once its reset time has passed its
+ * usage is unknown (null) and it is stale until the provider reports
+ * again.
  */
 export function effectiveLimit(limit: LimitWindow, now: number): LimitWindow {
   if (limit.resetsAt !== null && now >= limit.resetsAt) {
-    return { ...limit, usedPct: 0, stale: true };
+    return { ...limit, usedPct: null, stale: true };
   }
   return limit;
 }

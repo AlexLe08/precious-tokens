@@ -11,14 +11,15 @@ export type LimitKind = "5h" | "weekly" | "spend";
 
 export interface LimitWindow {
   kind: LimitKind;
-  /** 0-100, as the provider reported it. */
-  usedPct: number;
+  /**
+   * 0-100, as the provider reported it; null once the window has reset
+   * and no fresh report has arrived (usage elsewhere may already count
+   * against the new window, so 0 would be a guess).
+   */
+  usedPct: number | null;
   /** Epoch milliseconds, or null when the provider gave no reset time. */
   resetsAt: number | null;
-  /**
-   * The reset time has passed and no fresh report has arrived yet. A
-   * stale window is shown as reset (usedPct 0).
-   */
+  /** The reset time has passed and no fresh report has arrived yet. */
   stale: boolean;
 }
 

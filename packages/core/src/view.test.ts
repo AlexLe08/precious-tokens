@@ -47,10 +47,10 @@ describe("effectiveLimit", () => {
     expect(effectiveLimit(limit, 999)).toBe(limit);
   });
 
-  it("shows a window as reset and stale once its reset time passes", () => {
+  it("makes a window's usage unknown and stale once its reset time passes", () => {
     expect(effectiveLimit(limit, 1_000)).toEqual({
       ...limit,
-      usedPct: 0,
+      usedPct: null,
       stale: true,
     });
   });
@@ -119,7 +119,7 @@ describe("buildThemeView", () => {
       ],
     };
     const view = buildThemeView(state, IDLE_AFTER_MS);
-    expect(view.limits["5h"]).toMatchObject({ usedPct: 0, stale: true });
+    expect(view.limits["5h"]).toMatchObject({ usedPct: null, stale: true });
     expect(view.limits.weekly).toMatchObject({ usedPct: 30, stale: false });
     expect(view.focus?.id).toBe("s");
     expect(view.focusIdle).toBe(true);
