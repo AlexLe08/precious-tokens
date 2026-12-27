@@ -78,6 +78,13 @@ describe("reading the payload", () => {
     expect(result.stdout).toBe("Claude · 5h 40%\n");
   });
 
+  it("doesn't read the next object when a section is null", () => {
+    const result = run(
+      '{"session_id":"a","rate_limits":{"five_hour":null,"seven_day":{"used_percentage":50}}}',
+    );
+    expect(result.stdout).toBe("Claude\n");
+  });
+
   it("isn't thrown by braces and quotes inside strings", () => {
     const result = run(
       '{"session_id":"a","session_name":"a } \\" {","context_window":{"current_usage":null,"used_percentage":12}}',

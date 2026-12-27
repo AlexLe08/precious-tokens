@@ -47,8 +47,11 @@ fields=$(printf '%s\n' "$payload" | awk '
     i = index(s, "\"" section "\"")
     if (i == 0) return ""
     s = substr(s, i + length(section) + 2)
-    i = index(s, "{")
-    if (i == 0) return ""
+    # The value must itself be an object (not null), or the next object
+    # in the payload would be read instead.
+    sub(/^[ \t\r\n]*:[ \t\r\n]*/, "", s)
+    if (substr(s, 1, 1) != "{") return ""
+    i = 1
     depth = 0; quoted = 0; n = length(s)
     for (; i <= n; i++) {
       c = substr(s, i, 1)
