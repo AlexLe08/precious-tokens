@@ -29,7 +29,7 @@ async function main(argv: string[]): Promise<number> {
       const port = Number(
         portFlag >= 0
           ? argv[portFlag + 1]
-          : (process.env.PRECIOUS_TOKENS_PORT ?? DEFAULT_PORT),
+          : process.env.PRECIOUS_TOKENS_PORT || DEFAULT_PORT,
       );
       if (!Number.isInteger(port) || port < 0 || port > 65535) {
         console.error("The port must be a whole number from 0 to 65535.");

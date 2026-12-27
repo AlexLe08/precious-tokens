@@ -1,4 +1,5 @@
 import type { UsageEvent } from "@precious-tokens/core";
+import { execFileSync } from "node:child_process";
 import {
   copyFileSync,
   existsSync,
@@ -16,6 +17,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { resolvePaths, type Paths } from "../paths.ts";
 import { UsageStore } from "../store.ts";
 import { createLiveAdapter, SESSION_TTL_MS, type LiveAdapter } from "./live.ts";
+import { compactedSince } from "./transcript.ts";
 
 const fixtures = fileURLToPath(
   new URL("../../../../fixtures/claude-code/", import.meta.url),
@@ -161,6 +163,21 @@ describe("the Claude Code live adapter", () => {
     );
     await adapter.start();
     expect(store.snapshot().providers[0]?.sessions).toEqual([]);
+  });
+
+  it("isn't held up by a FIFO in the spool or posing as a transcript", async () => {
+    const { paths, store, adapter } = setup();
+    mkdirSync(paths.spool, { recursive: true });
+    execFileSync("mkfifo", [join(paths.spool, "trap.json")]);
+    spoolWrite(paths, id, payload("03-after-response.json"));
+    await adapter.start();
+    expect(store.session("claude-code", id)).toBeDefined();
+
+    const dir = join(paths.claudeProjects, "p");
+    mkdirSync(dir, { recursive: true });
+    const fifo = join(dir, "t.jsonl");
+    execFileSync("mkfifo", [fifo]);
+    expect(await compactedSince(fifo, paths.claudeProjects, 0)).toBe(false);
   });
 
   it("drops a session whose spool file is deleted", async () => {

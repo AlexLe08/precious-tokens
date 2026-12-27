@@ -2,6 +2,7 @@
 // forwarder writes (docs/decisions/0011-status-line-ingestion-through-a-spool.md)
 // and feeds each payload to the store.
 
+import { constants } from "node:fs";
 import { mkdir, open, readdir, rm, stat } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { watch, type FSWatcher } from "chokidar";
@@ -37,7 +38,9 @@ async function readPayload(
 ): Promise<{ raw: unknown; mtime: number } | null> {
   let handle;
   try {
-    handle = await open(file, "r");
+    // Non-blocking, so a FIFO dropped in the spool can't hang the daemon;
+    // the isFile check below then skips it.
+    handle = await open(file, constants.O_RDONLY | constants.O_NONBLOCK);
   } catch {
     return null;
   }
@@ -154,14 +157,29 @@ export function createLiveAdapter(
       };
       w.on("add", enqueue);
       w.on("change", enqueue);
+      // Through the queue too, so a read already under way can't bring a
+      // deleted session back.
       w.on("unlink", (file) => {
-        const id = sessionOfFile.get(file);
-        sessionOfFile.delete(file);
-        if (id) store.removeSession(provider, id);
+        queue = queue.then(() => {
+          const id = sessionOfFile.get(file);
+          sessionOfFile.delete(file);
+          if (id) store.removeSession(provider, id);
+        });
       });
-      await new Promise<void>((resolve, reject) => {
-        w.once("ready", resolve);
-        w.once("error", reject);
+      try {
+        await new Promise<void>((resolve, reject) => {
+          w.once("ready", resolve);
+          w.once("error", reject);
+        });
+      } catch (error) {
+        await w.close();
+        watcher = null;
+        throw error;
+      }
+      // Later errors (a permission change, too many watches) are reported
+      // but don't stop the daemon; an unheard "error" event would crash it.
+      w.on("error", (error) => {
+        console.error(`Watching ${paths.spool}: ${String(error)}`);
       });
       await queue;
       ready = true;

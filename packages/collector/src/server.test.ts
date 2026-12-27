@@ -54,8 +54,15 @@ describe("allowRequest", () => {
     ).toBe(false);
   });
 
+  it("needs the Origin to match the Host exactly", () => {
+    expect(
+      ok({ host: "127.0.0.1:41437", origin: "http://localhost:41437" }),
+    ).toBe(false);
+  });
+
   it("allows the Vite dev server only in dev mode", () => {
-    const dev = { host: "127.0.0.1:41437", origin: "http://localhost:5173" };
+    // Behind Vite's proxy, Host and Origin are both the dev server's.
+    const dev = { host: "localhost:5173", origin: "http://localhost:5173" };
     expect(ok(dev)).toBe(false);
     expect(ok(dev, true)).toBe(true);
   });

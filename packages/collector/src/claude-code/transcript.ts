@@ -2,6 +2,7 @@
 // as a `system` record with subtype `compact_boundary`
 // (docs/formats/claude-code.md).
 
+import { constants } from "node:fs";
 import { open, realpath } from "node:fs/promises";
 import { relative, isAbsolute } from "node:path";
 
@@ -41,9 +42,13 @@ export async function compactedSince(
 ): Promise<boolean> {
   const file = await confinedTranscript(path, projectsDir);
   if (file === null) return false;
-  const handle = await open(file, "r");
+  // Non-blocking, so a FIFO named like a transcript can't hang the read;
+  // anything but a regular file is then refused.
+  const handle = await open(file, constants.O_RDONLY | constants.O_NONBLOCK);
   try {
-    const { size } = await handle.stat();
+    const info = await handle.stat();
+    if (!info.isFile()) return false;
+    const { size } = info;
     const length = Math.min(size, TAIL_BYTES);
     const buffer = Buffer.alloc(length);
     await handle.read(buffer, 0, length, size - length);
