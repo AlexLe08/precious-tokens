@@ -73,7 +73,8 @@ select {
   color: var(--text-primary);
 }
 .theme-description {
-  margin: -0.5rem 0 1rem;
+  flex-basis: 100%;
+  margin: 0;
   color: var(--text-secondary);
   font-size: 0.9rem;
 }

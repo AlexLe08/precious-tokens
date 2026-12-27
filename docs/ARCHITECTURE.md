@@ -272,6 +272,15 @@ they never announce on their own. The engine is
 Particle-heavy themes (Snowfall) use one `<canvas>`; the rest use SVG
 and DOM.
 
+Built-in themes: **Dashboard** (meters and a sessions table; shows every
+number itself) and **Snowfall** (a canvas night scene: the snowdrift's
+depth is the context window against a stake marked at 50, 80 and 95%,
+icicles are the plan limits, snow falls harder as the context fills,
+and a compaction blows the drift away; with reduced motion it is a
+still picture redrawn on each update). Canvas labels pair any warning
+color with ▲ or ⚠, and the text layer under the scene says everything
+in words.
+
 ## Desktop shell (M4, not decided)
 
 The brief asks for Tauri vs Electron, and our own window vs Übersicht,
