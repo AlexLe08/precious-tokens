@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { request, type IncomingHttpHeaders } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   allowRequest,
   startServer,
@@ -161,6 +161,24 @@ describe("startServer", () => {
         .status,
     ).toBe(403);
     expect(asked).toEqual(["7d", "24h"]);
+  });
+
+  it("answers 500, and keeps running, when the history query fails", async () => {
+    const store = new UsageStore(() => 5);
+    store.registerProvider({ id: "p", displayName: "P", capabilities: [] });
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    server = await startServer({
+      store,
+      port: 0,
+      staticDir: null,
+      history: () => {
+        throw new Error("SQLITE_BUSY");
+      },
+    });
+    expect((await get("/api/history?range=24h")).status).toBe(500);
+    expect((await get("/api/state")).status).toBe(200);
+    expect(errors).toHaveBeenCalled();
+    errors.mockRestore();
   });
 
   it("has no history route without a history source", async () => {

@@ -391,6 +391,40 @@ describe("history for themes", () => {
     expect(await b.ctx()?.history("7d")).toBe(reply);
   });
 
+  it("drops a reply that lands after the theme was switched away from", async () => {
+    const a = fakeTheme("alpha");
+    const b = fakeTheme("beta");
+    let answer: (
+      h: null | {
+        provider: string;
+        range: "24h";
+        step: "hour";
+        points: [];
+        models: [];
+      },
+    ) => void = () => {};
+    const engine = new ThemeEngine({
+      stage: document.createElement("div"),
+      textLayer: document.createElement("section"),
+      announcer: { announce: () => {} },
+      themes: [a.theme, b.theme],
+      storage: memoryStorage(),
+      raf,
+      history: () => new Promise((resolve) => (answer = resolve)),
+    });
+    engine.start();
+    const pending = a.ctx()?.history("24h");
+    engine.select("beta");
+    answer({
+      provider: "p",
+      range: "24h",
+      step: "hour",
+      points: [],
+      models: [],
+    });
+    expect(await pending).toBeNull();
+  });
+
   it("answers null when the page has no history source", async () => {
     const { engine, a } = setup();
     engine.start();

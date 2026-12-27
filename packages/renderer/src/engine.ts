@@ -150,7 +150,9 @@ export class ThemeEngine {
         if (generation !== this.#generation || !this.#options.history)
           return null;
         try {
-          return await this.#options.history(range);
+          const history = await this.#options.history(range);
+          // The theme may have been switched away from meanwhile.
+          return generation === this.#generation ? history : null;
         } catch {
           return null;
         }

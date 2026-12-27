@@ -200,13 +200,22 @@ export async function startServer(
         send(res, 400, "text/plain; charset=utf-8", "Bad range", head);
         return;
       }
-      send(
-        res,
-        200,
-        "application/json; charset=utf-8",
-        JSON.stringify(options.history(range)),
-        head,
-      );
+      let body: string;
+      try {
+        body = JSON.stringify(options.history(range));
+      } catch (error) {
+        // A busy or closed store costs this request, not the daemon.
+        console.error("precious-tokens: history query failed:", error);
+        send(
+          res,
+          500,
+          "text/plain; charset=utf-8",
+          "History unavailable",
+          head,
+        );
+        return;
+      }
+      send(res, 200, "application/json; charset=utf-8", body, head);
       return;
     }
     if (path === "/api/events") {
