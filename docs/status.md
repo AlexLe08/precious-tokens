@@ -10,7 +10,7 @@ The agent that just worked replaces the fields below in every commit
 - Done: M0 docs (reviewer findings fixed: Fetch Metadata and static file
   table in 0012, spool temp files, symlinked settings and safe uninstall
   in 0011, reset limits as null in 0013): `docs/ARCHITECTURE.md`,
-  (verified against real Claude Code 2.1.358 payloads and transcripts),
+  `docs/formats/claude-code.md` (verified against real Claude Code 2.1.358 payloads and transcripts),
   decision records 0010 to 0013.
 - Next: M1 in four PRs: workspace + `packages/core`; status line
   forwarder + installer; collector daemon + live adapter; renderer +
