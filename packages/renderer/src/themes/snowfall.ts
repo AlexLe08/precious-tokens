@@ -20,6 +20,7 @@ const STAKE = "#e0553d";
 const LABEL = "#ffffff";
 const WARNING = "#fbb315";
 const CRITICAL = "#ff6b6b";
+const OUTLINE = "rgba(11, 26, 51, 0.9)";
 
 const LIMITS: Array<{ kind: LimitKind; name: string }> = [
   { kind: "5h", name: "5h" },
@@ -47,6 +48,33 @@ export function icicleLength(pct: number | null, h: number): number {
 /** Heavier snow as the context fills: 30 flakes when empty, 220 full. */
 export function flakeCount(pct: number | null): number {
   return Math.round(30 + 190 * ((pct ?? 0) / 100));
+}
+
+/** The icon that goes with a level, so color never says it alone. */
+function icon(pct: number | null): string {
+  const lvl = level(pct);
+  return lvl === "critical" ? " ⚠" : lvl === "high" ? " ▲" : "";
+}
+
+function levelColor(pct: number | null): string {
+  const lvl = level(pct);
+  return lvl === "critical" ? CRITICAL : lvl === "high" ? WARNING : LABEL;
+}
+
+/** Text with a dark outline, readable over both sky and snow. */
+function label(
+  g: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  color: string,
+): void {
+  g.lineJoin = "round";
+  g.lineWidth = 4;
+  g.strokeStyle = OUTLINE;
+  g.strokeText(text, x, y);
+  g.fillStyle = color;
+  g.fillText(text, x, y);
 }
 
 interface Flake {
@@ -234,18 +262,15 @@ export function snowfallTheme(): Theme {
       const y = driftTop(mark, h);
       g.fillStyle = STAKE;
       g.fillRect(x - 9, y - 1, 18, 2);
-      g.fillStyle = LABEL;
-      g.fillText(`${mark}`, x + 12, y);
+      label(g, `${mark}`, x + 12, y, LABEL);
     }
     const pct = view?.focus?.contextUsedPct ?? null;
-    const lvl = level(pct);
-    const label = view?.focus
-      ? `Context ${percent(pct)}${lvl === "critical" ? " ⚠" : lvl === "high" ? " ▲" : ""}`
+    const text = view?.focus
+      ? `Context ${percent(pct)}${icon(pct)}`
       : "No session yet";
     g.font = "600 15px system-ui, sans-serif";
-    g.fillStyle =
-      lvl === "critical" ? CRITICAL : lvl === "high" ? WARNING : LABEL;
-    g.fillText(label, x + 36, Math.max(top, driftTop(shown.context, h) - 18));
+    const y = Math.max(top, driftTop(shown.context, h) - 18);
+    label(g, text, x + 36, y, levelColor(pct));
   }
 
   function drawEave(g: CanvasRenderingContext2D, w: number, h: number): void {
@@ -269,11 +294,9 @@ export function snowfallTheme(): Theme {
       g.closePath();
       g.fill();
       const pct = view.limits[kind]?.usedPct ?? null;
-      const lvl = level(pct);
-      g.fillStyle =
-        lvl === "critical" ? CRITICAL : lvl === "high" ? WARNING : LABEL;
+      const text = `${name} ${percent(pct)}${icon(pct)}`;
       g.textAlign = "center";
-      g.fillText(`${name} ${percent(pct)}`, x, eave + Math.max(4, length) + 6);
+      label(g, text, x, eave + Math.max(4, length) + 6, levelColor(pct));
       g.textAlign = "start";
     });
   }

@@ -46,7 +46,11 @@ const engine = new ThemeEngine({
   reducedMotionQuery: window.matchMedia("(prefers-reduced-motion: reduce)"),
 });
 engine.start();
-mountPicker(element<HTMLSelectElement>("theme-picker"), engine);
+mountPicker(
+  element<HTMLSelectElement>("theme-picker"),
+  engine,
+  element("theme-description"),
+);
 
 connect("/api/events", {
   onState(next) {
