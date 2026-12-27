@@ -338,7 +338,11 @@ describe("mountPicker", () => {
     const { engine } = setup();
     engine.start();
     const select = document.createElement("select");
-    mountPicker(select, engine);
+    const description = document.createElement("p");
+    description.id = "desc";
+    mountPicker(select, engine, description);
+    expect(select.getAttribute("aria-describedby")).toBe("desc");
+    expect(description.textContent).toBe("The alpha theme.");
     expect([...select.options].map((o) => [o.value, o.textContent])).toEqual([
       ["alpha", "ALPHA"],
       ["beta", "BETA"],
@@ -347,5 +351,6 @@ describe("mountPicker", () => {
     select.value = "beta";
     select.dispatchEvent(new Event("change"));
     expect(engine.current?.manifest.id).toBe("beta");
+    expect(description.textContent).toBe("The beta theme.");
   });
 });

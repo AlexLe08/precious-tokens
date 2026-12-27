@@ -72,6 +72,19 @@ select {
   background: var(--surface-1);
   color: var(--text-primary);
 }
+.theme-description {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+.scene {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 10;
+  max-block-size: 70vh;
+  border-radius: 12px;
+}
 .text-layer {
   background: var(--surface-1);
   border: 1px solid var(--border);

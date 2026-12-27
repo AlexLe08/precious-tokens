@@ -7,6 +7,7 @@ import { ThemeEngine } from "./engine.ts";
 import { percent } from "./format.ts";
 import { mountPicker } from "./picker.ts";
 import { dashboardTheme } from "./themes/dashboard.ts";
+import { snowfallTheme } from "./themes/snowfall.ts";
 import "./style.css";
 
 /** Times like "resets in 2h" and "updated 3m ago" age between updates. */
@@ -40,12 +41,16 @@ const engine = new ThemeEngine({
   stage,
   textLayer: element("text-layer"),
   announcer: new Announcer(element("announcements")),
-  themes: [dashboardTheme()],
+  themes: [dashboardTheme(), snowfallTheme()],
   storage: storage(),
   reducedMotionQuery: window.matchMedia("(prefers-reduced-motion: reduce)"),
 });
 engine.start();
-mountPicker(element<HTMLSelectElement>("theme-picker"), engine);
+mountPicker(
+  element<HTMLSelectElement>("theme-picker"),
+  engine,
+  element("theme-description"),
+);
 
 connect("/api/events", {
   onState(next) {
