@@ -16,7 +16,7 @@ import "./rpg.css";
 /** How long a status effect from an event stays on the panel. */
 export const EFFECT_MS = 60_000;
 /** XP fills one level every million tokens. */
-export const TOKENS_PER_LEVEL = 1_000_000;
+const TOKENS_PER_LEVEL = 1_000_000;
 
 type BarKey = "mp" | "hp" | "sp";
 
