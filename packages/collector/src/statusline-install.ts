@@ -41,8 +41,11 @@ export function shellQuote(path: string): string {
   return `'${path.replaceAll("'", `'\\''`)}'`;
 }
 
+/** Whether the command is exactly the one install-statusline sets. */
 export function isOurCommand(command: unknown, paths: Paths): boolean {
-  return typeof command === "string" && command.includes(paths.forwarder);
+  if (typeof command !== "string") return false;
+  const trimmed = command.trim();
+  return trimmed === paths.forwarder || trimmed === shellQuote(paths.forwarder);
 }
 
 async function exists(path: string): Promise<boolean> {
@@ -98,8 +101,15 @@ async function writeAtomic(
     // A new file: write it where it was asked for.
   }
   const tmp = join(dirname(target), `.${basename(target)}.precious-tokens.tmp`);
-  await writeFile(tmp, text, { mode });
-  await rename(tmp, target);
+  // A temp file left by an earlier failed run would keep its old mode.
+  await rm(tmp, { force: true });
+  try {
+    await writeFile(tmp, text, { mode, flag: "wx" });
+    await rename(tmp, target);
+  } catch (error) {
+    await rm(tmp, { force: true });
+    throw error;
+  }
 }
 
 async function backup(paths: Paths, now: Date): Promise<string> {
@@ -196,12 +206,22 @@ export async function uninstallStatusLine(
     };
   }
 
+  let original: Record<string, unknown> | null = null;
+  if (await exists(paths.wrappedStatusLine)) {
+    try {
+      original = JSON.parse(
+        await readFile(paths.wrappedStatusLine, "utf8"),
+      ) as Record<string, unknown>;
+    } catch {
+      throw new Error(
+        `${paths.wrappedStatusLine} is damaged, so your previous status line can't be restored automatically. Your settings were left alone; a backup from install time is in ${paths.backups}.`,
+      );
+    }
+  }
+
   const backupFile = await backup(paths, now);
   let restored: string | null = null;
-  if (await exists(paths.wrappedStatusLine)) {
-    const original = JSON.parse(
-      await readFile(paths.wrappedStatusLine, "utf8"),
-    ) as Record<string, unknown>;
+  if (original) {
     settings.statusLine = original;
     restored = typeof original.command === "string" ? original.command : null;
   } else {
