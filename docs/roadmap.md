@@ -6,13 +6,11 @@ Milestones come from the [product brief](kickoff.md).
 
 ## Now
 
-- M1: collector daemon, Claude Code live adapter, status line forwarder,
-  Dashboard theme in a browser tab.
+- M2: theme engine, Snowfall, RPG HUD, theme picker, reduced-motion and
+  screen-reader passes.
 
 ## Next up
 
-- M2: theme engine, Snowfall, RPG HUD, theme picker, reduced-motion and
-  screen-reader passes.
 - M3: Claude Code history adapter (tokens over time, charts).
 
 ## Later
@@ -24,6 +22,13 @@ Milestones come from the [product brief](kickoff.md).
 - WidgetKit static widget, theme SDK docs, Linux support, public release.
 
 ## Done
+
+- M1: status line forwarder and `install-statusline`, the collector
+  daemon (`pnpm start`) with the Claude Code live adapter and a
+  read-only localhost server, and the Dashboard in a browser tab with
+  screen-reader announcements. Verified end to end with real Claude Code
+  2.1.358: context % and plan limits update after each response, and
+  `/compact` is recognised.
 
 - M0: Claude Code data formats verified on real files
   ([formats](formats/claude-code.md)), [architecture](ARCHITECTURE.md),

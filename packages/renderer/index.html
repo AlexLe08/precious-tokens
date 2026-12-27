@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>precious-tokens</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="top">
+      <h1>precious-tokens</h1>
+      <p id="connection" class="connection" data-status="connecting">
+        Connecting…
+      </p>
+    </header>
+    <main id="dashboard" aria-busy="true">
+      <p class="meta">Waiting for the collector…</p>
+    </main>
+    <div
+      id="announcements"
+      class="visually-hidden"
+      role="status"
+      aria-live="polite"
+    ></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

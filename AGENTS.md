@@ -67,7 +67,12 @@ record.
 - `pnpm cli <command>`: the `precious-tokens` command line
   (`packages/collector/src/cli.ts`), e.g. `install-statusline`.
 - `pnpm start`: the collector daemon and dashboard on 127.0.0.1:41437
-  (`--port`, or `PRECIOUS_TOKENS_PORT`); Ctrl-C stops it.
+  (`--port`, or `PRECIOUS_TOKENS_PORT`); Ctrl-C stops it. `pnpm build`
+  first, so it has a dashboard to serve.
+- `pnpm test:e2e`: Playwright and axe against the real collector and
+  forwarder (`packages/renderer/e2e/`); `pnpm test:e2e:setup` installs
+  Chromium once. Where a Chromium is already installed for another
+  Playwright version, point `PRECIOUS_TOKENS_E2E_CHROMIUM` at it.
 - `scripts/check.sh`: everything CI's `check` job runs, one line per step.
   Done means it passes.
 - `scripts/new-worktree.sh <branch>`: the next task's worktree;

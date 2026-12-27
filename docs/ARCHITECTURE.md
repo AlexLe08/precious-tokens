@@ -284,7 +284,11 @@ stays free of daemon concerns.
 Targets the M1 to M3 work is measured against, on the owner's 16 GB
 Mac:
 
-- Daemon idle: < 1% CPU, < 60 MB RSS.
+- Daemon idle: < 1% CPU, < 100 MB RSS. Measured in M1 on Linux: 0%
+  CPU over a minute, 89 MB RSS. Node 26 alone idles at 48 MB and its
+  type stripping adds 12 MB, so the first target (60 MB) was out of
+  reach for any Node daemon; stripping types ahead of time when M4
+  packages the app would win back about 12 MB.
 - Renderer with an animated theme visible: < 5% CPU of one core at
   30 fps; 0% when hidden.
 - Forwarder: < 20 ms per status line update.

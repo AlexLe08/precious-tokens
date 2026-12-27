@@ -3,7 +3,14 @@ import tseslint from "typescript-eslint";
 
 export default defineConfig([
   // Build and test output, and scratch files and other worktrees.
-  globalIgnores(["dist/", "coverage/", ".logs/", ".claude/"]),
+  globalIgnores([
+    "**/dist/",
+    "coverage/",
+    ".logs/",
+    ".claude/",
+    "test-results/",
+    "playwright-report/",
+  ]),
   tseslint.configs.recommended,
   {
     // A promise nobody awaits or catches becomes an unhandled rejection,
