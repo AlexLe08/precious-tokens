@@ -20,6 +20,9 @@ import {
   type HistoryAdapter,
 } from "./history.ts";
 
+/** A "now" past every test bucket. */
+const FAR = Date.parse("2100-01-01T00:00:00Z");
+
 const fixture = new URL(
   "../../../../fixtures/claude-code/history",
   import.meta.url,
@@ -72,7 +75,7 @@ describe("history adapter", () => {
     await adapter.scanned;
     // msg_1 (three lines, one response) 6110, msg_2 6055, the subagent's
     // haiku response 333; the "<synthetic>" one is not a model call.
-    expect(db.tokensSince(0).tokens).toBe(12_498);
+    expect(db.tokensSince(0, FAR).tokens).toBe(12_498);
     expect(provider()?.tokensToday).toBe(12_498);
     expect(db.buckets(0, now + 1).map((b) => [b.model, b.responses])).toEqual([
       ["claude-opus-5-5", 1],
@@ -90,7 +93,7 @@ describe("history adapter", () => {
     adapter = createHistoryAdapter(paths, db, store, () => now);
     await adapter.start();
     await adapter.scanned;
-    expect(db.tokensSince(0).tokens).toBe(12_498);
+    expect(db.tokensSince(0, FAR).tokens).toBe(12_498);
     appendFileSync(
       join(paths.claudeProjects, "-proj", "s1.jsonl"),
       JSON.stringify({
@@ -140,7 +143,7 @@ describe("history adapter", () => {
     adapter = createHistoryAdapter(paths, db, store, () => now);
     await adapter.start();
     await adapter.scanned;
-    expect(db.tokensSince(0).tokens).toBe(0);
+    expect(db.tokensSince(0, FAR).tokens).toBe(0);
   });
 });
 

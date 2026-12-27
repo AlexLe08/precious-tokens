@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, statSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -10,6 +10,9 @@ import {
   totalTokens,
   type UsageRecord,
 } from "./db.ts";
+
+/** A "now" past every test bucket. */
+const FAR = Date.parse("2100-01-01T00:00:00Z");
 
 const t0 = Date.parse("2026-12-27T10:00:00Z");
 
@@ -66,15 +69,44 @@ describe("HistoryDb", () => {
         responses: 1,
       },
     ]);
-    expect(db.tokensSince(t0)).toEqual({ tokens: 30, first: t0 });
-    expect(db.tokensSince(t0 + BUCKET_MS)).toEqual({
+    expect(db.tokensSince(t0, FAR)).toEqual({ tokens: 30, first: t0 });
+    expect(db.tokensSince(t0 + BUCKET_MS, FAR)).toEqual({
       tokens: 10,
       first: t0 + BUCKET_MS,
     });
-    expect(db.tokensSince(t0 + 2 * BUCKET_MS)).toEqual({
+    expect(db.tokensSince(t0 + 2 * BUCKET_MS, FAR)).toEqual({
       tokens: 0,
       first: null,
     });
+  });
+
+  it("leaves future buckets out of totals until their time", () => {
+    db = new HistoryDb(":memory:");
+    db.ingest("a", { offset: 1, ino: 1 }, [
+      record("now", t0),
+      record("later", t0 + 10 * BUCKET_MS),
+    ]);
+    expect(db.tokensSince(0, t0).tokens).toBe(10);
+    expect(db.tokensSince(0, t0 + 10 * BUCKET_MS).tokens).toBe(20);
+  });
+
+  it("keeps no file paths, only their hashes", () => {
+    const dir = mkdtempSync(join(tmpdir(), "pt-db-"));
+    try {
+      const path = join(dir, "history.sqlite");
+      db = new HistoryDb(path);
+      db.ingest("/Users/me/secret-project/s.jsonl", { offset: 1, ino: 1 }, []);
+      db.close();
+      expect(readFileSync(path).includes("secret-project")).toBe(false);
+      db = new HistoryDb(path);
+      expect(db.mark("/Users/me/secret-project/s.jsonl")).toEqual({
+        offset: 1,
+        ino: 1,
+      });
+    } finally {
+      db.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("remembers how far each file was read", () => {
@@ -103,7 +135,7 @@ describe("HistoryDb", () => {
       db.ingest("a", { offset: 9, ino: 1 }, [record("ok", t0), bad]),
     ).toThrow();
     expect(db.mark("a")).toBeNull();
-    expect(db.tokensSince(0).tokens).toBe(0);
+    expect(db.tokensSince(0, FAR).tokens).toBe(0);
   });
 
   it("keeps its file private and its data across restarts", () => {
@@ -116,7 +148,7 @@ describe("HistoryDb", () => {
       expect(statSync(path).mode & 0o777).toBe(0o600);
       expect(statSync(join(dir, "home")).mode & 0o777).toBe(0o700);
       db = new HistoryDb(path);
-      expect(db.tokensSince(0).tokens).toBe(10);
+      expect(db.tokensSince(0, FAR).tokens).toBe(10);
     } finally {
       db.close();
       rmSync(dir, { recursive: true, force: true });
