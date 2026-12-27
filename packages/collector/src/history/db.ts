@@ -3,6 +3,7 @@
 // keys that make it once, and how far each transcript has been read.
 // All three change in one transaction, so a crash can't count twice.
 
+import { createHash } from "node:crypto";
 import { chmodSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { DatabaseSync, type StatementSync } from "node:sqlite";
@@ -35,6 +36,14 @@ export interface Bucket {
   cacheCreation: number;
   cacheRead: number;
   responses: number;
+}
+
+/**
+ * Files are remembered by a hash of their path, so the store holds no
+ * project names (decision 0014's threat model).
+ */
+function fileKey(path: string): string {
+  return createHash("sha256").update(path).digest("hex");
 }
 
 export function bucketStart(at: number): number {
@@ -109,7 +118,7 @@ export class HistoryDb {
     this.#since = this.#db.prepare(`
       SELECT COALESCE(SUM(input + output + cache_creation + cache_read), 0) AS tokens,
              MIN(start) AS first
-      FROM buckets WHERE start >= ?
+      FROM buckets WHERE start >= ? AND start <= ?
     `);
     this.#range = this.#db.prepare(`
       SELECT start, model, input, output, cache_creation AS cacheCreation,
@@ -120,7 +129,7 @@ export class HistoryDb {
 
   /** Where reading `path` should resume, or null if it never was. */
   mark(path: string): FileMark | null {
-    const row = this.#getMark.get(path) as
+    const row = this.#getMark.get(fileKey(path)) as
       { offset: number; ino: number } | undefined;
     return row ? { offset: row.offset, ino: row.ino } : null;
   }
@@ -145,7 +154,7 @@ export class HistoryDb {
         );
         added++;
       }
-      this.#mark.run(path, mark.offset, mark.ino);
+      this.#mark.run(fileKey(path), mark.offset, mark.ino);
       this.#db.exec("COMMIT");
     } catch (error) {
       this.#db.exec("ROLLBACK");
@@ -154,9 +163,16 @@ export class HistoryDb {
     return added;
   }
 
-  /** Tokens in buckets starting at or after `from`, and the first bucket's start. */
-  tokensSince(from: number): { tokens: number; first: number | null } {
-    const row = this.#since.get(from) as {
+  /**
+   * Tokens in buckets from `from` up to the one holding `now`, and the
+   * first bucket's start. Buckets dated later (a skewed clock, a crafted
+   * line) don't count until their time comes.
+   */
+  tokensSince(
+    from: number,
+    now: number,
+  ): { tokens: number; first: number | null } {
+    const row = this.#since.get(from, bucketStart(now)) as {
       tokens: number;
       first: number | null;
     };

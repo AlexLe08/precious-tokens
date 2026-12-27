@@ -43,7 +43,7 @@ export function startOfDay(now: number): number {
  */
 export function burnRate(db: HistoryDb, now: number): number {
   const from = bucketStart(now) - 3 * BUCKET_MS;
-  const { tokens } = db.tokensSince(from);
+  const { tokens } = db.tokensSince(from, now);
   return tokens / ((now - from) / 3_600_000);
 }
 
@@ -70,7 +70,7 @@ export function createHistoryAdapter(
     const t = now();
     store.setTokens(
       PROVIDER,
-      db.tokensSince(startOfDay(t)).tokens,
+      db.tokensSince(startOfDay(t), t).tokens,
       burnRate(db, t),
     );
   }
