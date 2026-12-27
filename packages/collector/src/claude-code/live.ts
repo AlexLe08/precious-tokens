@@ -14,7 +14,7 @@ import { compactedSince } from "./transcript.ts";
 const CLAUDE_CODE: ProviderInfo = {
   id: "claude-code",
   displayName: "Claude Code",
-  capabilities: ["context", "limits", "cost"],
+  capabilities: ["context", "limits", "cost", "tokensToday", "burnRate"],
 };
 
 /** Larger spool files are ignored: real payloads are a few KB. */

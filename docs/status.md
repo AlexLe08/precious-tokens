@@ -6,12 +6,13 @@ The agent that just worked replaces the fields below in every commit
 
 - Updated: 2026-12-27 by claude
 - Issue: none
-- Branch: claude/feat-rpg-hud-theme
-- Done: M2-a (engine) and M2-b (Snowfall) merged. M2-c on this branch:
-  RPG HUD following the brief (MP = context left, HP = 5-hour limit
-  left, Stamina = weekly, XP from tokens once M3 supplies them, rest at
-  the inn on a reset), and M2's roadmap Done entry.
-- Next: M3, the Claude Code history adapter: a decision record with a
-  threat model first, then incremental transcript parsing into
-  `node:sqlite`, `/api/history`, and charts.
+- Branch: claude/feat-history-adapter
+- Done: M1 and M2 merged. M3-a
+  on this branch: decision 0014 (history store, with a threat model),
+  the transcript line reader, usage parser, `node:sqlite` store and
+  history adapter, feeding `tokensToday` and `burnRatePerHour`.
+  Checked on the container's real transcripts: the same total as an
+  independent count, 54 ms first scan, 15 ms rescan.
+- Next: M3-b, `/api/history` and Dashboard charts (tokens over time,
+  burn rate), and XP for the RPG HUD from `tokensToday`.
 - Open questions: none

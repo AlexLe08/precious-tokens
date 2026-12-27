@@ -27,6 +27,8 @@ interface ProviderRecord {
   limits: Map<LimitKind, LimitWindow>;
   limitsUpdatedAt: number | null;
   sessions: Map<string, SessionState>;
+  tokensToday: number | null;
+  burnRatePerHour: number | null;
 }
 
 /** The thresholds a value moved across, and which way. */
@@ -77,6 +79,8 @@ export class UsageStore {
       limits: new Map(),
       limitsUpdatedAt: null,
       sessions: new Map(),
+      tokensToday: null,
+      burnRatePerHour: null,
     });
     this.#changed();
   }
@@ -175,6 +179,21 @@ export class UsageStore {
     this.#changed();
   }
 
+  /** Totals from the history store; a change only if they moved. */
+  setTokens(
+    provider: string,
+    tokensToday: number,
+    burnRatePerHour: number,
+  ): void {
+    const record = this.#record(provider);
+    const rate = Math.round(burnRatePerHour);
+    if (record.tokensToday === tokensToday && record.burnRatePerHour === rate)
+      return;
+    record.tokensToday = tokensToday;
+    record.burnRatePerHour = rate;
+    this.#changed();
+  }
+
   /** Announces every window whose reset time has passed. */
   checkResets(): void {
     const now = this.#now();
@@ -207,8 +226,8 @@ export class UsageStore {
         sessions: [...record.sessions.values()].sort(
           (a, b) => b.updatedAt - a.updatedAt,
         ),
-        tokensToday: null,
-        burnRatePerHour: null,
+        tokensToday: record.tokensToday,
+        burnRatePerHour: record.burnRatePerHour,
       });
     }
     return { generatedAt: now, providers };

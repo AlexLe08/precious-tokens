@@ -253,3 +253,24 @@ describe("snapshot", () => {
     });
   });
 });
+
+describe("tokens from history", () => {
+  it("shows them in the snapshot, and only changes when they move", () => {
+    const store = new UsageStore(() => 1);
+    store.registerProvider({ id: "p", displayName: "P", capabilities: [] });
+    expect(store.snapshot().providers[0]).toMatchObject({
+      tokensToday: null,
+      burnRatePerHour: null,
+    });
+    let changes = 0;
+    store.onChange(() => changes++);
+    store.setTokens("p", 1200, 99.6);
+    store.setTokens("p", 1200, 100.2);
+    expect(changes).toBe(1);
+    expect(store.snapshot().providers[0]).toMatchObject({
+      tokensToday: 1200,
+      burnRatePerHour: 100,
+    });
+    store.close();
+  });
+});

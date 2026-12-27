@@ -17,6 +17,8 @@ export interface Paths {
   /** Its command alone, as plain text, for the forwarder to run. */
   wrappedCommand: string;
   backups: string;
+  /** The token history store (decision 0014). */
+  history: string;
 }
 
 export function resolvePaths(
@@ -35,5 +37,6 @@ export function resolvePaths(
     wrappedStatusLine: join(ours, "wrapped-statusline.json"),
     wrappedCommand: join(ours, "wrapped-command"),
     backups: join(ours, "backups"),
+    history: join(ours, "history.sqlite"),
   };
 }

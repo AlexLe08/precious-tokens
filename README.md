@@ -22,6 +22,11 @@ Each Claude Code response then saves its status line data to
 `~/.precious-tokens/spool/`, which the collector watches; the
 collector only listens on 127.0.0.1 and nothing leaves your machine
 ([decision 0011](docs/decisions/0011-status-line-ingestion-through-a-spool.md)).
+The collector also reads Claude Code's transcripts
+(`~/.claude/projects/`) and keeps only token counts, per model and
+15-minute bucket, in `~/.precious-tokens/history.sqlite`, so history
+outlives Claude Code's 30-day cleanup
+([decision 0014](docs/decisions/0014-history-store-in-node-sqlite.md)).
 
 The dashboard shows the latest session's context window, your plan's
 5-hour and weekly limits with their reset times, and every session
