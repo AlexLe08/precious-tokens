@@ -25,3 +25,11 @@ CLAUDE.local.md
 
 # scripts/check.sh logs and scratch files
 .logs/
+
+# TypeScript / Node
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.tgz
+npm-debug.log*
