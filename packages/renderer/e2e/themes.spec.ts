@@ -1,19 +1,16 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { statusLineFixture } from "./fixture.ts";
 
 const root = resolve(import.meta.dirname, "../../..");
 const home = join(root, ".logs/e2e-home");
 
 function statusLine(pct: number): void {
-  const payload = JSON.parse(
-    readFileSync(
-      join(root, "fixtures/claude-code/statusline/03-after-response.json"),
-      "utf8",
-    ),
-  ) as { context_window: Record<string, unknown> };
+  const payload = statusLineFixture("03-after-response.json") as {
+    context_window: Record<string, unknown>;
+  };
   payload.context_window.used_percentage = pct;
   spawnSync("sh", [join(root, "packages/statusline/forwarder.sh")], {
     input: JSON.stringify(payload),

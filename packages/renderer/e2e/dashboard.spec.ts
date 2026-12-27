@@ -1,25 +1,16 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { spawnSync } from "node:child_process";
-import {
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { statusLineFixture } from "./fixture.ts";
 
 const root = resolve(import.meta.dirname, "../../..");
 const home = join(root, ".logs/e2e-home");
 const spool = join(home, "spool/claude-code");
 const forwarder = join(root, "packages/statusline/forwarder.sh");
 
-function fixture(name: string): Record<string, unknown> {
-  return JSON.parse(
-    readFileSync(join(root, "fixtures/claude-code/statusline", name), "utf8"),
-  ) as Record<string, unknown>;
-}
+const fixture = statusLineFixture;
 
 /** Runs the forwarder the way Claude Code does after a response. */
 function statusLine(payload: Record<string, unknown>): void {
