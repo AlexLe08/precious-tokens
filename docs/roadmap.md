@@ -10,8 +10,7 @@ Milestones come from the [product brief](kickoff.md).
 
 ## Next up
 
-- Snowfall: refit the canvas when the device pixel ratio changes (moving
-  to another display, zooming).
+- Nothing queued; see Later.
 
 ## Later
 
@@ -22,6 +21,10 @@ Milestones come from the [product brief](kickoff.md).
 - WidgetKit static widget, theme SDK docs, Linux support, public release.
 
 ## Done
+
+- Snowfall refits its canvas when the device pixel ratio changes (the
+  window moves to another display, or the page is zoomed), so the scene
+  stays sharp; with reduced motion it redraws one still picture.
 
 - M3: the Claude Code history adapter reads transcripts incrementally
   into a local `node:sqlite` store of token counts

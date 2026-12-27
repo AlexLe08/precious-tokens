@@ -235,6 +235,60 @@ describe("snowfallTheme", () => {
     vi.useRealTimers();
   });
 
+  it("refits the canvas when the pixel ratio changes", () => {
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(400);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(700);
+    // jsdom has neither matchMedia nor resolution queries; this keeps one
+    // listener per query, as a browser does.
+    const queries = new Map<string, Set<() => void>>();
+    vi.stubGlobal("matchMedia", (media: string) => ({
+      media,
+      addEventListener: (_: string, cb: () => void) => {
+        const set = queries.get(media) ?? new Set();
+        set.add(cb);
+        queries.set(media, set);
+      },
+      removeEventListener: (_: string, cb: () => void) =>
+        queries.get(media)?.delete(cb),
+    }));
+    const change = (ratio: number): void => {
+      const old = `(resolution: ${globalThis.devicePixelRatio}dppx)`;
+      vi.stubGlobal("devicePixelRatio", ratio);
+      for (const cb of [...(queries.get(old) ?? [])]) cb();
+    };
+    const listening = (): string[] =>
+      [...queries].filter(([, cbs]) => cbs.size > 0).map(([m]) => m);
+    try {
+      vi.stubGlobal("devicePixelRatio", 1);
+      const { ctx, frames } = context(true);
+      const container = document.createElement("div");
+      const theme = snowfallTheme(() => now);
+      theme.mount(container, ctx);
+      theme.update(buildThemeView(state(40), now), null);
+      const canvas = container.querySelector("canvas");
+      expect(canvas?.width).toBe(700);
+      expect(listening()).toEqual(["(resolution: 1dppx)"]);
+
+      texts = [];
+      change(2);
+      expect(canvas?.width).toBe(1400);
+      expect(canvas?.height).toBe(800);
+      // Redrawn at once: with reduced motion, nothing else would.
+      expect(drawn()).toContain("Context 40%");
+      expect(frames).toHaveLength(0);
+      expect(listening()).toEqual(["(resolution: 2dppx)"]);
+
+      change(1.5);
+      expect(canvas?.width).toBe(1050);
+      expect(listening()).toEqual(["(resolution: 1.5dppx)"]);
+
+      theme.unmount();
+      expect(listening()).toEqual([]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("animates on the engine's frames with full motion", () => {
     const theme = snowfallTheme();
     const { ctx, frames } = context(false);
