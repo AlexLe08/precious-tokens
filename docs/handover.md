@@ -24,8 +24,9 @@ keep it as a record.
     - melt on `/compact`;
     - clear sky on a reset.
   - RPG HUD:
-    - MP = context;
-    - HP = 5-hour limit;
+    - MP = context left;
+    - HP = 5-hour limit left;
+    - Stamina = week left;
     - XP = tokens today;
     - a rest at the inn on a reset.
 
@@ -86,7 +87,7 @@ Largest first within each group, habit 2's first (decision 0007):
 - Habit 2 (input from outside or an endpoint):
   - #7 collector daemon and localhost server, about 960 lines;
   - #13 `/api/history` and the token chart, about 646 lines;
-  - #12 history adapter, about 470 lines;
+  - #12 history adapter, about 570 lines;
   - #6 forwarder and installer.
 - Habit 4 only (over about 600 lines): #8 Dashboard, about 760 lines.
 
