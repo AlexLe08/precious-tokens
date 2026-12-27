@@ -19,9 +19,13 @@
     "test:watch": "vitest",
     "build": "pnpm -r --if-present run build",
     "cli": "node packages/collector/src/cli.ts",
-    "start": "node packages/collector/src/cli.ts start"
+    "start": "node packages/collector/src/cli.ts start",
+    "test:e2e": "pnpm --filter @precious-tokens/renderer build && playwright test",
+    "test:e2e:setup": "playwright install --with-deps chromium"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.15.0",

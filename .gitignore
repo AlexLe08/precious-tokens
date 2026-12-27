@@ -33,3 +33,7 @@ coverage/
 *.tsbuildinfo
 *.tgz
 npm-debug.log*
+
+# Playwright output
+test-results/
+playwright-report/
