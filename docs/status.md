@@ -6,11 +6,8 @@ The agent that just worked replaces the fields below in every commit
 
 - Updated: 2026-12-27 by claude
 - Issue: none
-- Branch: claude/chore-project-setup
-- Done: TypeScript scaffold (pnpm, Vitest, Node 26), CI steps for
-  Playwright, decision 0009 (unattended run), product brief in
-  `docs/kickoff.md`; reviewer findings fixed (Why and Node pin wording
-  made consistent with decision 0009).
-- Next: the owner merges this PR, applies `docs/github-setup.md`, then
-  says "Go"; M0 starts.
+- Branch: claude/build-workspace-core
+- Done: pnpm workspace (`packages/*`), `packages/core` with the
+  normalized model and view helpers (100% covered); starter code removed.
+- Next: status line forwarder + installer (M1-b).
 - Open questions: none

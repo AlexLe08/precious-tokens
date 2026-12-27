@@ -1,0 +1,14 @@
+{
+  "name": "@precious-tokens/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The normalized usage model and the pure helpers both the collector and the renderer use.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

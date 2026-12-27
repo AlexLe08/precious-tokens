@@ -2,11 +2,13 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    include: ["src/**/*.test.ts"],
+    // One Vitest run covers every package; a package with its own
+    // vitest.config.ts (the renderer, for its DOM environment) is used
+    // as is.
+    projects: ["packages/*"],
     coverage: {
-      include: ["src/**/*.ts"],
-      // The entry point only wires things together; test what it calls.
-      exclude: ["src/index.ts"],
+      include: ["packages/*/src/**/*.ts"],
+      exclude: ["packages/*/src/**/*.test.ts"],
       // Raise these as coverage rises; never lower them to pass.
       thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
     },

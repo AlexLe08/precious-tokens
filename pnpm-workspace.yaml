@@ -1,5 +1,9 @@
 # pnpm's settings for this project.
 
+# The workspace's packages (docs/decisions/0010-workspace-layout-and-tooling.md).
+packages:
+  - "packages/*"
+
 # Which dependencies may run install scripts: true lets one run, false
 # skips it. pnpm fails an install on any dependency with a script that
 # isn't listed; `pnpm approve-builds` adds it here.
