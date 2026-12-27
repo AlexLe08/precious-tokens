@@ -8,7 +8,8 @@ export default defineConfig({
     projects: ["packages/*"],
     coverage: {
       include: ["packages/*/src/**/*.ts"],
-      exclude: ["packages/*/src/**/*.test.ts"],
+      // cli.ts only parses arguments and prints; test what it calls.
+      exclude: ["packages/*/src/**/*.test.ts", "packages/*/src/cli.ts"],
       // Raise these as coverage rises; never lower them to pass.
       thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
     },

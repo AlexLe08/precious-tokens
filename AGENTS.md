@@ -64,6 +64,8 @@ record.
   `vitest.config.ts` (`pnpm test:watch` watches)
 - `pnpm build`: each package's `build` script, where it has one (the
   renderer's Vite build)
+- `pnpm cli <command>`: the `precious-tokens` command line
+  (`packages/collector/src/cli.ts`), e.g. `install-statusline`.
 - `scripts/check.sh`: everything CI's `check` job runs, one line per step.
   Done means it passes.
 - `scripts/new-worktree.sh <branch>`: the next task's worktree;

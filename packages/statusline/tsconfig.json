@@ -1,0 +1,9 @@
+{
+  // Only the tests are TypeScript; they run the forwarder with Node.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["es2024"],
+    "types": ["node"]
+  },
+  "include": ["src"]
+}

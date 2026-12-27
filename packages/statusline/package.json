@@ -1,0 +1,14 @@
+{
+  "name": "@precious-tokens/statusline",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The POSIX shell status line forwarder Claude Code runs after each response.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./forwarder.sh": "./forwarder.sh"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}
