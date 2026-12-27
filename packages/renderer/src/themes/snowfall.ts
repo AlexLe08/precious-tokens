@@ -1,53 +1,56 @@
-// Snowfall: a winter night. The snowdrift is the context window, read
-// against a snow stake marked at 50, 80 and 95%; icicles on the eave are
-// the plan limits; snow falls harder as the context fills, and a
-// compaction is a gust that blows the drift away. One <canvas>, drawn
-// only on the engine's frames. The engine's text layer, shown under the
-// scene, carries every number in words, so the canvas is decoration
-// (aria-hidden) and its labels are for a glance.
+// Snowfall, as the brief describes it (docs/kickoff.md, "Theme ideas"):
+// snow depth is the context window, read against a stake marked at 50,
+// 80 and 95%; the storm's strength is the 5-hour limit's pressure; a
+// snowman grows across the week with the weekly limit; /compact melts
+// the drift; a limit reset brings a clear morning sky. One <canvas>,
+// drawn only on the engine's frames. The engine's text layer, shown
+// under the scene, carries every number in words, so the canvas is
+// decoration (aria-hidden) and its labels are for a glance.
 
-import type { LimitKind, ThemeView, UsageEvent } from "@precious-tokens/core";
+import type { ThemeView, UsageEvent } from "@precious-tokens/core";
 import type { Theme, ThemeContext } from "@precious-tokens/core/theme";
 import { level, percent } from "../format.ts";
 
-const SKY_TOP = "#0b1a33";
-const SKY_BOTTOM = "#22406b";
+const NIGHT = ["#0b1a33", "#22406b"] as const;
+const MORNING = ["#7fb2e5", "#f6d7a7"] as const;
 const SNOW = "#f4f8ff";
 const SNOW_SHADE = "#c9d8ee";
-const ICE = "#bfe3ff";
-const EAVE = "#3a2a20";
 const STAKE = "#e0553d";
+const COAL = "#1b1b1b";
+const CARROT = "#f08a24";
 const LABEL = "#ffffff";
 const WARNING = "#fbb315";
 const CRITICAL = "#ff6b6b";
 const OUTLINE = "rgba(11, 26, 51, 0.9)";
 
-const LIMITS: Array<{ kind: LimitKind; name: string }> = [
-  { kind: "5h", name: "5h" },
-  { kind: "weekly", name: "Week" },
-];
-
 /** Ground under the drift, as a share of the scene's height. */
 const GROUND = 0.06;
 /** How much of the height a full context window's drift takes. */
 const DRIFT_SPAN = 0.6;
-const EAVE_HEIGHT = 0.07;
-/** How much of the height a fully used limit's icicle hangs down. */
-const ICICLE_SPAN = 0.42;
-const GUST_MS = 1_200;
+/** The snowman's height at the start and at the end of the week. */
+const SNOWMAN_MIN = 0.12;
+const SNOWMAN_SPAN = 0.3;
+/** How long the clear morning sky lasts after a limit resets. */
+export const CLEAR_SKY_MS = 60_000;
 
 /** The y of the drift's surface for a context %, in a scene h tall. */
 export function driftTop(pct: number | null, h: number): number {
   return h * (1 - GROUND - DRIFT_SPAN * ((pct ?? 0) / 100));
 }
 
-export function icicleLength(pct: number | null, h: number): number {
-  return h * ICICLE_SPAN * ((pct ?? 0) / 100);
+/** The snowman grows with the weekly limit used. */
+export function snowmanHeight(pct: number | null, h: number): number {
+  return h * (SNOWMAN_MIN + SNOWMAN_SPAN * ((pct ?? 0) / 100));
 }
 
-/** Heavier snow as the context fills: 30 flakes when empty, 220 full. */
-export function flakeCount(pct: number | null): number {
-  return Math.round(30 + 190 * ((pct ?? 0) / 100));
+/** The storm: 20 flakes with no 5-hour pressure, 240 at the limit. */
+export function flakeCount(fiveHourPct: number | null): number {
+  return Math.round(20 + 220 * ((fiveHourPct ?? 0) / 100));
+}
+
+/** Sideways wind in px/s, stronger as the 5-hour limit fills. */
+export function wind(fiveHourPct: number | null): number {
+  return 90 * ((fiveHourPct ?? 0) / 100);
 }
 
 /** The icon that goes with a level, so color never says it alone. */
@@ -61,7 +64,7 @@ function levelColor(pct: number | null): string {
   return lvl === "critical" ? CRITICAL : lvl === "high" ? WARNING : LABEL;
 }
 
-/** Text with a dark outline, readable over both sky and snow. */
+/** Text with a dark outline, readable over sky and snow alike. */
 function label(
   g: CanvasRenderingContext2D,
   text: string,
@@ -78,6 +81,7 @@ function label(
 }
 
 interface Flake {
+  /** Position as a share of the scene, so a resize keeps the spread. */
   x: number;
   y: number;
   r: number;
@@ -86,7 +90,7 @@ interface Flake {
   phase: number;
 }
 
-/** A tiny deterministic random source, so still frames don't shimmer. */
+/** A small deterministic random source, so still frames don't shimmer. */
 function random(seed: number): () => number {
   let s = seed >>> 0;
   return () => {
@@ -97,19 +101,22 @@ function random(seed: number): () => number {
 
 interface Shown {
   context: number | null;
-  limits: Partial<Record<LimitKind, number | null>>;
+  weekly: number | null;
 }
 
-export function snowfallTheme(): Theme {
+export function snowfallTheme(now: () => number = Date.now): Theme {
   let ctx: ThemeContext | null = null;
   let canvas: HTMLCanvasElement | null = null;
   let resize: ResizeObserver | null = null;
   let view: ThemeView | null = null;
   let flakes: Flake[] = [];
   const rand = random(7);
-  // What is drawn eases toward the view, so changes are seen happening.
-  const shown: Shown = { context: null, limits: {} };
-  let gustUntil = 0;
+  // What is drawn eases toward the view, so a change is seen happening:
+  // after /compact the drift melts down rather than vanishing.
+  const shown: Shown = { context: null, weekly: null };
+  let clearSkyUntil = 0;
+  /** The sky, painted once per size and time of day, then copied each frame. */
+  let skyCache: { key: string; image: HTMLCanvasElement } | null = null;
   let lastTime = 0;
   let running = false;
 
@@ -126,21 +133,28 @@ export function snowfallTheme(): Theme {
     draw();
   }
 
-  function makeFlake(w: number, h: number, anywhere: boolean): Flake {
+  function makeFlake(anywhere: boolean): Flake {
     return {
-      x: rand() * w,
-      y: anywhere ? rand() * h : -5,
+      x: rand(),
+      y: anywhere ? rand() : -0.02,
       r: 1 + rand() * 2.2,
-      speed: 18 + rand() * 30,
+      speed: 0.05 + rand() * 0.08,
       sway: 6 + rand() * 14,
       phase: rand() * Math.PI * 2,
     };
   }
 
+  function fiveHour(): number | null {
+    return view?.limits["5h"]?.usedPct ?? null;
+  }
+
+  function clearSky(): boolean {
+    return now() < clearSkyUntil;
+  }
+
   function syncFlakes(): void {
-    const { w, h } = size();
-    const want = flakeCount(view?.focus?.contextUsedPct ?? null);
-    while (flakes.length < want) flakes.push(makeFlake(w, h, true));
+    const want = clearSky() ? 0 : flakeCount(fiveHour());
+    while (flakes.length < want) flakes.push(makeFlake(true));
     flakes.length = want;
   }
 
@@ -155,21 +169,17 @@ export function snowfallTheme(): Theme {
     return Math.abs(next - to) < 0.05 ? to : next;
   }
 
-  function settle(step: number): boolean {
-    const target = view;
-    if (!target) return false;
+  function settle(step: number): void {
     shown.context = ease(
       shown.context,
-      target.focus?.contextUsedPct ?? null,
+      view?.focus?.contextUsedPct ?? null,
       step,
     );
-    let moving = shown.context !== (target.focus?.contextUsedPct ?? null);
-    for (const { kind } of LIMITS) {
-      const to = target.limits[kind]?.usedPct ?? null;
-      shown.limits[kind] = ease(shown.limits[kind] ?? null, to, step);
-      moving ||= shown.limits[kind] !== to;
-    }
-    return moving;
+    shown.weekly = ease(
+      shown.weekly,
+      view?.limits.weekly?.usedPct ?? null,
+      step,
+    );
   }
 
   function frame(time: number): void {
@@ -177,17 +187,18 @@ export function snowfallTheme(): Theme {
     const dt = lastTime ? Math.min(0.1, (time - lastTime) / 1000) : 0;
     lastTime = time;
     const { w, h } = size();
-    const surface = driftTop(shown.context, h);
-    const gust = time < gustUntil;
+    if (flakes.length > 0 && clearSky()) syncFlakes();
+    const surface = driftTop(shown.context, h) / Math.max(1, h);
+    const drift = wind(fiveHour()) / Math.max(1, w);
     for (const f of flakes) {
-      f.y += (gust ? -f.speed * 1.5 : f.speed) * dt;
+      f.y += f.speed * dt;
       f.x +=
-        Math.sin(time / 900 + f.phase) * f.sway * dt + (gust ? 120 * dt : 0);
-      if (f.y > surface || f.y < -10 || f.x > w + 10 || f.x < -10) {
-        Object.assign(f, makeFlake(w, h, false));
-      }
+        ((Math.sin(time / 900 + f.phase) * f.sway) / Math.max(1, w) + drift) *
+        dt;
+      if (f.y > surface || f.x > 1.02 || f.x < -0.02)
+        Object.assign(f, makeFlake(false));
     }
-    settle(Math.min(1, dt * 3));
+    settle(Math.min(1, dt * 2));
     draw(time);
     ctx.requestFrame(frame);
   }
@@ -205,24 +216,40 @@ export function snowfallTheme(): Theme {
     const ratio = canvas.width / Math.max(1, canvas.clientWidth);
     const { w, h } = size();
     g.setTransform(ratio, 0, 0, ratio, 0, 0);
+    drawSky(g, w, h);
 
-    const sky = g.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, SKY_TOP);
-    sky.addColorStop(1, SKY_BOTTOM);
-    g.fillStyle = sky;
-    g.fillRect(0, 0, w, h);
-
-    drawEave(g, w, h);
-    drawFlakes(g);
+    drawFlakes(g, w, h);
     drawDrift(g, w, h, time);
+    drawSnowman(g, w, h);
     drawStake(g, w, h);
+    drawStorm(g, w);
   }
 
-  function drawFlakes(g: CanvasRenderingContext2D): void {
+  function drawSky(g: CanvasRenderingContext2D, w: number, h: number): void {
+    const colors = clearSky() ? MORNING : NIGHT;
+    const key = `${w}x${h}:${colors[0]}`;
+    if (skyCache?.key !== key) {
+      const image = document.createElement("canvas");
+      image.width = Math.max(1, w);
+      image.height = Math.max(1, h);
+      const sg = image.getContext("2d");
+      if (sg) {
+        const sky = sg.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, colors[0]);
+        sky.addColorStop(1, colors[1]);
+        sg.fillStyle = sky;
+        sg.fillRect(0, 0, w, h);
+      }
+      skyCache = { key, image };
+    }
+    g.drawImage(skyCache.image, 0, 0, w, h);
+  }
+
+  function drawFlakes(g: CanvasRenderingContext2D, w: number, h: number): void {
     g.fillStyle = SNOW;
     for (const f of flakes) {
       g.beginPath();
-      g.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      g.arc(f.x * w, f.y * h, f.r, 0, Math.PI * 2);
       g.fill();
     }
   }
@@ -238,8 +265,7 @@ export function snowfallTheme(): Theme {
     g.beginPath();
     g.moveTo(0, h);
     for (let x = 0; x <= w; x += 8) {
-      const y = top + Math.sin(x / 70 + wave) * 4 + Math.sin(x / 23) * 2;
-      g.lineTo(x, y);
+      g.lineTo(x, top + Math.sin(x / 70 + wave) * 4 + Math.sin(x / 23) * 2);
     }
     g.lineTo(w, h);
     g.closePath();
@@ -248,6 +274,65 @@ export function snowfallTheme(): Theme {
     fill.addColorStop(1, SNOW_SHADE);
     g.fillStyle = fill;
     g.fill();
+  }
+
+  /** Stands on the drift, so it is always in view, and grows over the week. */
+  function drawSnowman(
+    g: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+  ): void {
+    const weekly = view?.limits.weekly;
+    if (!weekly) return;
+    const height = snowmanHeight(shown.weekly, h);
+    const x = w * 0.78;
+    const base = driftTop(shown.context, h) + 6;
+    const radii = [0.22, 0.16, 0.11].map((r) => r * height);
+    let y = base;
+    for (const r of radii) {
+      y -= r;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fillStyle = SNOW;
+      g.fill();
+      g.strokeStyle = SNOW_SHADE;
+      g.lineWidth = 2;
+      g.stroke();
+      y -= r * 0.8;
+    }
+    const head = radii[2] ?? 0;
+    const headY = y + head * 0.8;
+    g.fillStyle = COAL;
+    for (const dx of [-0.35, 0.35]) {
+      g.beginPath();
+      g.arc(
+        x + dx * head,
+        headY - head * 0.2,
+        Math.max(1.5, head * 0.12),
+        0,
+        Math.PI * 2,
+      );
+      g.fill();
+    }
+    g.fillStyle = CARROT;
+    g.beginPath();
+    g.moveTo(x, headY);
+    g.lineTo(x + head * 0.9, headY + head * 0.12);
+    g.lineTo(x, headY + head * 0.24);
+    g.closePath();
+    g.fill();
+    g.font = "600 14px system-ui, sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "bottom";
+    const pct = weekly.usedPct;
+    label(
+      g,
+      `Week ${percent(pct)}${icon(pct)}`,
+      x,
+      headY - head - 6,
+      levelColor(pct),
+    );
+    g.textAlign = "start";
   }
 
   /** The stake measures the drift: ticks at the thresholds, and the figure. */
@@ -273,39 +358,32 @@ export function snowfallTheme(): Theme {
     label(g, text, x + 36, y, levelColor(pct));
   }
 
-  function drawEave(g: CanvasRenderingContext2D, w: number, h: number): void {
-    const left = w * 0.55;
-    const eave = h * EAVE_HEIGHT;
-    g.fillStyle = EAVE;
-    g.fillRect(left, 0, w - left, eave);
-    g.fillStyle = SNOW;
-    g.fillRect(left, eave - 4, w - left, 5);
-    g.font = "13px system-ui, sans-serif";
+  /** The storm's own figure, top right; or the morning after a reset. */
+  function drawStorm(g: CanvasRenderingContext2D, w: number): void {
+    g.font = "600 14px system-ui, sans-serif";
+    g.textAlign = "end";
     g.textBaseline = "top";
-    LIMITS.forEach(({ kind, name }, i) => {
-      if (!view?.limits[kind]) return;
-      const x = left + (w - left) * (0.3 + i * 0.4);
-      const length = icicleLength(shown.limits[kind] ?? null, h);
-      g.fillStyle = ICE;
-      g.beginPath();
-      g.moveTo(x - 9, eave);
-      g.lineTo(x + 9, eave);
-      g.lineTo(x, eave + Math.max(4, length));
-      g.closePath();
-      g.fill();
-      const pct = view.limits[kind]?.usedPct ?? null;
-      const text = `${name} ${percent(pct)}${icon(pct)}`;
-      g.textAlign = "center";
-      label(g, text, x, eave + Math.max(4, length) + 6, levelColor(pct));
-      g.textAlign = "start";
-    });
+    if (clearSky()) {
+      label(g, "Limit reset: clear skies", w - 14, 12, LABEL);
+    } else if (view?.limits["5h"]) {
+      const pct = fiveHour();
+      label(
+        g,
+        `Storm (5h) ${percent(pct)}${icon(pct)}`,
+        w - 14,
+        12,
+        levelColor(pct),
+      );
+    }
+    g.textAlign = "start";
   }
 
   return {
     manifest: {
       id: "snowfall",
       name: "Snowfall",
-      description: "A snowdrift that deepens as the context fills.",
+      description:
+        "Snow piles up as the context fills; the storm is the 5-hour limit and the snowman the week.",
       metrics: ["context", "limits"],
       reducedMotion: "supported",
       preferredSize: { width: 720, height: 420 },
@@ -333,9 +411,10 @@ export function snowfallTheme(): Theme {
       start();
     },
     onEvent(event: UsageEvent) {
-      if (event.type === "compacted" && !ctx?.reducedMotion) {
-        gustUntil = performance.now() + GUST_MS;
-      }
+      if (event.type !== "limitReset") return;
+      clearSkyUntil = now() + CLEAR_SKY_MS;
+      syncFlakes();
+      draw();
     },
     unmount() {
       resize?.disconnect();
@@ -345,6 +424,7 @@ export function snowfallTheme(): Theme {
       ctx = null;
       running = false;
       flakes = [];
+      skyCache = null;
     },
   };
 }

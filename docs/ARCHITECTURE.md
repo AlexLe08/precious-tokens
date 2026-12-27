@@ -273,13 +273,22 @@ Particle-heavy themes (Snowfall) use one `<canvas>`; the rest use SVG
 and DOM.
 
 Built-in themes: **Dashboard** (meters and a sessions table; shows every
-number itself) and **Snowfall** (a canvas night scene: the snowdrift's
-depth is the context window against a stake marked at 50, 80 and 95%,
-icicles are the plan limits, snow falls harder as the context fills,
-and a compaction blows the drift away; with reduced motion it is a
-still picture redrawn on each update). Canvas labels pair any warning
-color with ▲ or ⚠, and the text layer under the scene says everything
-in words.
+number itself) and **Snowfall**, as the brief describes it. It is a
+canvas night scene:
+
+- The snow's depth is the context window, read against a stake marked
+  at 50, 80 and 95%.
+- The storm's strength (how many flakes, how much wind) is the 5-hour
+  limit.
+- A snowman grows across the week with the weekly limit.
+- `/compact` melts the drift.
+- A limit reset brings a clear morning sky for a minute.
+
+With reduced motion, Snowfall is a still picture redrawn on each update.
+Canvas labels pair any warning color with ▲ or ⚠, and the text layer
+under the scene says everything in words. Measured at about 4.8% of a
+core at 30 fps (headless Chromium, software rendering), close to the
+budget; the sky is painted once and copied each frame.
 
 ## Desktop shell (M4, not decided)
 
