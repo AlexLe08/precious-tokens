@@ -56,11 +56,10 @@ function meter(
     "aria-valuemin": "0",
     "aria-valuemax": "100",
   });
-  if (value === null) {
-    bar.setAttribute("aria-valuetext", "unknown");
-  } else {
-    bar.setAttribute("aria-valuenow", String(Math.round(value)));
-  }
+  // ARIA requires a valuenow on a meter, so an unknown value is 0 with
+  // valuetext saying what it really is.
+  bar.setAttribute("aria-valuenow", String(Math.round(value ?? 0)));
+  if (value === null) bar.setAttribute("aria-valuetext", "unknown");
   const fill = h("div", { class: "meter-fill" });
   // CSSOM, not a style attribute: the CSP allows only same-origin styles.
   fill.style.inlineSize = `${value ?? 0}%`;

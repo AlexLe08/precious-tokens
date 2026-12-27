@@ -108,6 +108,18 @@ test("updates live and announces a threshold crossing", async ({ page }) => {
   await expectAccessible(page);
 });
 
+test("shows an unknown context as unknown, accessibly", async ({ page }) => {
+  await page.goto("/");
+  // The very first payload of a session has no context % yet.
+  statusLine(fixture("01-session-start.json"));
+  const meter = page.getByRole("meter", { name: "Context window" });
+  await expect(meter).toHaveAttribute("aria-valuetext", "unknown");
+  await expect(
+    page.getByText(/Not reported until the first response/),
+  ).toBeVisible();
+  await expectAccessible(page);
+});
+
 test("passes accessibility checks in dark mode", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
