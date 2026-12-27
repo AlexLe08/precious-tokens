@@ -6,10 +6,12 @@ The agent that just worked replaces the fields below in every commit
 
 - Updated: 2026-12-27 by claude
 - Issue: none
-- Branch: claude/feat-snowfall-theme
-- Done: M1 and M2-a (theme engine) merged. M2-b on this branch:
-  Snowfall theme (canvas; drift = context, icicles = limits, gust on
-  compaction, still with reduced motion), theme descriptions shown as
-  text. Measured 4.4% of a core at 30 fps in headless Chromium.
-- Next: M2-c RPG HUD theme, which also adds M2's roadmap Done entry.
+- Branch: claude/feat-rpg-hud-theme
+- Done: M2-a (engine) and M2-b (Snowfall) merged. M2-c on this branch:
+  RPG HUD following the brief (MP = context left, HP = 5-hour limit
+  left, Stamina = weekly, XP from tokens once M3 supplies them, rest at
+  the inn on a reset), and M2's roadmap Done entry.
+- Next: M3, the Claude Code history adapter: a decision record with a
+  threat model first, then incremental transcript parsing into
+  `node:sqlite`, `/api/history`, and charts.
 - Open questions: none

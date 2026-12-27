@@ -6,12 +6,12 @@ Milestones come from the [product brief](kickoff.md).
 
 ## Now
 
-- M2: theme engine, Snowfall, RPG HUD, theme picker, reduced-motion and
-  screen-reader passes.
+- M3: Claude Code history adapter (tokens over time, charts).
 
 ## Next up
 
-- M3: Claude Code history adapter (tokens over time, charts).
+- Snowfall: refit the canvas when the device pixel ratio changes (moving
+  to another display, zooming).
 
 ## Later
 
@@ -22,6 +22,15 @@ Milestones come from the [product brief](kickoff.md).
 - WidgetKit static widget, theme SDK docs, Linux support, public release.
 
 ## Done
+
+- M2: a theme engine any theme can plug into (one frame loop capped at
+  30 fps, paused while the page is hidden, the text layer and
+  announcements shared by every theme), a theme picker that remembers
+  the choice, and two themes from the brief: **Snowfall** (drift =
+  context, storm = 5-hour limit, snowman = week, melt on `/compact`,
+  clear sky on reset) and **RPG HUD** (MP = context, HP = 5-hour limit,
+  XP = tokens, a rest at the inn on reset). Both are still pictures
+  under reduced motion and leave every number to the text layer.
 
 - M1: status line forwarder and `install-statusline`, the collector
   daemon (`pnpm start`) with the Claude Code live adapter and a

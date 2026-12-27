@@ -1,0 +1,134 @@
+/* The RPG HUD's panel. Bar colors give each resource an identity; the
+   words (HP, MP, Stamina) and figures say which is which, and the
+   status effects say when one is low. */
+.rpg {
+  --rpg-panel: #1c1828;
+  --rpg-edge: #c9a227;
+  --rpg-ink: #f5efe0;
+  --rpg-muted: #b9ae95;
+  --rpg-track: #3a3350;
+  background: var(--rpg-panel);
+  color: var(--rpg-ink);
+  border: 3px solid var(--rpg-edge);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 3px #2b2440;
+  padding: 1.1rem 1.4rem 1.2rem;
+  font-family: Georgia, "Times New Roman", serif;
+}
+.rpg-header {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-block-end: 1rem;
+}
+.rpg-crest {
+  display: grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border: 2px solid var(--rpg-edge);
+  border-radius: 50%;
+  color: var(--rpg-edge);
+  font-size: 1.4rem;
+}
+.rpg-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.rpg-class {
+  color: var(--rpg-muted);
+  font-style: italic;
+}
+.rpg-bar {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr 5.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block: 0.55rem;
+}
+.rpg-label {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.rpg-track {
+  block-size: 16px;
+  background: var(--rpg-track);
+  border: 1px solid #000;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.rpg-fill {
+  block-size: 100%;
+  transition: inline-size 600ms ease-out;
+}
+.rpg-hp .rpg-fill {
+  background: linear-gradient(#ff7a6b, #c62f2f);
+}
+.rpg-mp .rpg-fill {
+  background: linear-gradient(#7ab8ff, #2f6fd1);
+}
+.rpg-sp .rpg-fill {
+  background: linear-gradient(#7fe08a, #2f9c45);
+}
+.rpg-xp .rpg-fill {
+  background: linear-gradient(#ffe27a, #c9a227);
+}
+.rpg-figure {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.rpg-bar.unknown .rpg-figure {
+  color: var(--rpg-muted);
+}
+.rpg-bar.low .rpg-track {
+  border-color: #ff6b6b;
+  animation: rpg-warn 1.2s ease-in-out infinite alternate;
+}
+.rpg-bar.restored .rpg-track {
+  animation: rpg-glow 1.5s ease-out 1;
+}
+.rpg-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  min-block-size: 1.9rem;
+}
+.effect {
+  border: 1px solid var(--rpg-edge);
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.9rem;
+}
+.effect-mana-out,
+.effect-mana-low,
+.effect-near-defeat,
+.effect-wounded {
+  border-color: #ff6b6b;
+}
+@keyframes rpg-warn {
+  to {
+    box-shadow: 0 0 10px #ff6b6b;
+  }
+}
+@keyframes rpg-glow {
+  from {
+    box-shadow: 0 0 16px #ffe27a;
+  }
+}
+/* Reduced motion: no transitions or animations, the same information. */
+.rpg[data-motion="reduced"] .rpg-fill,
+.rpg[data-motion="reduced"] .rpg-track {
+  transition: none;
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rpg .rpg-fill,
+  .rpg .rpg-track {
+    transition: none;
+    animation: none;
+  }
+}
