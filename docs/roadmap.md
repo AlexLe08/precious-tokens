@@ -6,14 +6,11 @@ Milestones come from the [product brief](kickoff.md).
 
 ## Now
 
-- M0: verify the Claude Code data formats, settle the architecture,
-  repo layout and tooling; `docs/ARCHITECTURE.md` and the first decision
-  records.
+- M1: collector daemon, Claude Code live adapter, status line forwarder,
+  Dashboard theme in a browser tab.
 
 ## Next up
 
-- M1: collector daemon, Claude Code live adapter, status line forwarder,
-  Dashboard theme in a browser tab.
 - M2: theme engine, Snowfall, RPG HUD, theme picker, reduced-motion and
   screen-reader passes.
 - M3: Claude Code history adapter (tokens over time, charts).
@@ -27,6 +24,10 @@ Milestones come from the [product brief](kickoff.md).
 - WidgetKit static widget, theme SDK docs, Linux support, public release.
 
 ## Done
+
+- M0: Claude Code data formats verified on real files
+  ([formats](formats/claude-code.md)), [architecture](ARCHITECTURE.md),
+  decision records 0010 to 0013.
 
 - Project created from the quick-start-repo template, on Node 26 and pnpm,
   with CI ready for end-to-end tests.
