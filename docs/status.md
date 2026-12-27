@@ -6,11 +6,13 @@ The agent that just worked replaces the fields below in every commit
 
 - Updated: 2026-12-27 by claude
 - Issue: none
-- Branch: claude/feat-snowfall-theme
-- Done: M1 and M2-a (theme engine) merged. M2-b on this branch:
-  Snowfall theme following the brief (drift = context, storm = 5h,
-  snowman = weekly, melt on /compact, clear sky on reset; still with
-  reduced motion), theme descriptions shown as text. About 4.8% CPU at
-  30 fps in headless Chromium.
-- Next: M2-c RPG HUD theme, which also adds M2's roadmap Done entry.
+- Branch: claude/feat-history-adapter
+- Done: M1 and M2 merged (M2's last PR, the RPG HUD, is merging). M3-a
+  on this branch: decision 0014 (history store, with a threat model),
+  the transcript line reader, usage parser, `node:sqlite` store and
+  history adapter, feeding `tokensToday` and `burnRatePerHour`.
+  Checked on the container's real transcripts: the same total as an
+  independent count, 54 ms first scan, 15 ms rescan.
+- Next: M3-b, `/api/history` and Dashboard charts (tokens over time,
+  burn rate), and XP for the RPG HUD from `tokensToday`.
 - Open questions: none

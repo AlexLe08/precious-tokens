@@ -220,11 +220,16 @@ That keeps the parsers portable if the collector moves into a desktop
 shell's own runtime later.
 
 - **`claude-code` live** (M1): watches the spool directory.
-- **`claude-code` history** (M3): reads `~/.claude/projects/**/*.jsonl`
-  incrementally (byte offsets per file), deduplicates by
-  (`message.id`, `requestId`), and stores hourly token buckets per
-  model in `node:sqlite` (its own decision record in M3), so history
-  outlives Claude Code's 30-day cleanup.
+- **`claude-code` history** (M3,
+  [decision 0014](decisions/0014-history-store-in-node-sqlite.md)):
+  scans `~/.claude/projects/**/*.jsonl` in the background after start,
+  then watches it. It reads only what each file appended since its
+  stored byte offset, counts each (`message.id`, `requestId`) once, and
+  stores 15-minute token buckets per model in
+  `~/.precious-tokens/history.sqlite` (`node:sqlite`), so history
+  outlives Claude Code's 30-day cleanup. It sets the provider's
+  `tokensToday` (since local midnight) and `burnRatePerHour` (the last
+  45 to 60 minutes), refreshed each minute.
 - **`codex`** (M5): `~/.codex/sessions/`, to be verified on a real install.
 
 ## Renderer and themes
