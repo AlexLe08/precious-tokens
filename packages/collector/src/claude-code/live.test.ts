@@ -24,10 +24,28 @@ const fixtures = fileURLToPath(
 );
 const boundary = Date.parse("2026-12-27T07:23:37.990Z");
 
+/** When the status line fixtures were recorded, in seconds. */
+const RECORDED_AT = 1_798_357_000;
+const DAY = 86_400;
+
+/**
+ * A recorded payload, its limits moved forward by whole days to be
+ * ahead of the clock. Their resets_at times are absolute: once one
+ * passes, the store's reset check announces it, at a moment that races
+ * these tests.
+ */
 function payload(name: string): Record<string, unknown> {
-  return JSON.parse(
+  const data = JSON.parse(
     readFileSync(join(fixtures, "statusline", name), "utf8"),
   ) as Record<string, unknown>;
+  const limits = data.rate_limits as
+    Record<string, { resets_at?: number }> | undefined;
+  const elapsed = Math.floor(Date.now() / 1000) - RECORDED_AT;
+  const shift = Math.max(0, Math.ceil(elapsed / DAY)) * DAY;
+  for (const window of Object.values(limits ?? {})) {
+    if (typeof window.resets_at === "number") window.resets_at += shift;
+  }
+  return data;
 }
 
 /** Writes a spool file the way the forwarder does: temp file, then rename. */
