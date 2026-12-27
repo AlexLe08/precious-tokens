@@ -66,6 +66,8 @@ record.
   renderer's Vite build)
 - `pnpm cli <command>`: the `precious-tokens` command line
   (`packages/collector/src/cli.ts`), e.g. `install-statusline`.
+- `pnpm start`: the collector daemon and dashboard on 127.0.0.1:41437
+  (`--port`, or `PRECIOUS_TOKENS_PORT`); Ctrl-C stops it.
 - `scripts/check.sh`: everything CI's `check` job runs, one line per step.
   Done means it passes.
 - `scripts/new-worktree.sh <branch>`: the next task's worktree;

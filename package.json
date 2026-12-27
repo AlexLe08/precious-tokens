@@ -18,7 +18,8 @@
     "test": "vitest run --coverage",
     "test:watch": "vitest",
     "build": "pnpm -r --if-present run build",
-    "cli": "node packages/collector/src/cli.ts"
+    "cli": "node packages/collector/src/cli.ts",
+    "start": "node packages/collector/src/cli.ts start"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
