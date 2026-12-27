@@ -1,6 +1,6 @@
 ---
 name: decision-record
-description: Drafts a decision record in docs/decisions/ for a choice that shapes the project or how it's worked on, leaving the Why for the owner. Use when a change adopts, reverses or supersedes such a decision.
+description: Drafts a decision record in docs/decisions/ for a choice that shapes the project or how it's worked on, leaving the Why for the owner unless AGENTS.md lets the main session draft it. Use when a change adopts, reverses or supersedes such a decision.
 ---
 
 # Draft a decision record
@@ -18,7 +18,10 @@ description: Drafts a decision record in docs/decisions/ for a choice that shape
    - Context: what was true when it was decided, as facts, with PR
      numbers or commits.
    - Decision: what was decided, in a sentence or two.
-   - **Why:** leave `TODO(Alex)`. The owner writes it; never draft it.
+   - **Why:** leave `TODO(Alex)` for the owner, except where `AGENTS.md`
+     lets the main session draft it (decision 0009 in this project):
+     then the main session writes it, marked "(drafted by Claude)".
+     Subagents always leave `TODO(Alex)`.
    - Threat model: only for the areas habit 2 names (`AGENTS.md`,
      Working habits); delete the section otherwise.
    - Consequences: what it makes easier, what it costs, what it rules
@@ -30,4 +33,4 @@ description: Drafts a decision record in docs/decisions/ for a choice that shape
    and change its row's status to match. Change nothing else in it: an
    accepted record isn't rewritten.
 6. The record goes in the PR that acts on the decision. Say in the PR
-   that its Why waits on the owner.
+   that its Why waits on the owner, or that it was drafted by Claude.

@@ -11,7 +11,7 @@ area changes.
 
 ## What this is
 
-{{PROJECT_DESCRIPTION}}
+A local, privacy-first visualizer for AI coding tool usage: context window fill, rate-limit windows and token totals, shown as plain stats or playful animated themes. Reads only files the AI tools already write; nothing leaves the machine.
 
 ## Decision records
 
@@ -21,11 +21,64 @@ the workflow, indexed in its `README.md`.
 - Before changing an area a record covers, read the record.
 - Don't quietly go against one. Propose a new record that supersedes it,
   in the PR that changes course, and say so in the PR.
-- Never write a record's **Why**: draft Context and Consequences from the
-  history and leave the Why as `TODO(Alex)` for the owner.
+- In this project the main session writes a record's **Why**, marked
+  "(drafted by Claude)", and the owner may rewrite it
+  ([decision 0009](docs/decisions/0009-unattended-agent-run.md)).
+  Subagents still leave it as `TODO(Alex)` for the main session.
 - The `decision-record` skill has the steps for drafting one.
 
-<!-- language:commands -->
+## Commands
+
+TypeScript on Node 26, the current LTS (`.nvmrc` pins `26`, which nvm,
+fnm, mise and CI all read), ES modules only, pnpm for packages. Use the
+package manager the lockfile belongs to: this project has
+`pnpm-lock.yaml`, so pnpm. Switching to another means replacing the
+lockfile, the install in CI and `scripts/`, `packageManager` in
+`package.json` and the Dependabot ecosystem, in one PR with a decision
+record.
+
+- Install: `pnpm install --frozen-lockfile` (`pnpm add <pkg>` to add one; never install
+  globally with `sudo`)
+- `pnpm-workspace.yaml`: pnpm's settings. `allowBuilds` says which
+  dependencies may run install scripts; when an install fails on a new
+  one, read what its script does before `pnpm approve-builds` allows it.
+- `pnpm start` / `pnpm dev`: run `src/index.ts` (once / on every save).
+  Node strips the types itself, so nothing is built first.
+- `pnpm lint`: ESLint with typescript-eslint's recommended rules, plus
+  `no-floating-promises` and `no-misused-promises` (type-aware) on `src/`
+- `pnpm format` / `pnpm format:check`: Prettier, with its defaults
+- `pnpm knip`: knip, for unused files, exports and dependencies. It
+  finds entry points from `package.json` and the tools' configs; tell it
+  about anything else in `knip.json`, rather than exporting or depending
+  on something just to quiet it.
+- `pnpm typecheck`: `tsc --noEmit`, strict, with
+  `noUncheckedIndexedAccess`
+- `pnpm test`: Vitest with coverage, `src/**/*.test.ts`; fails below the
+  thresholds in `vitest.config.ts` (`pnpm test:watch` watches)
+- `pnpm build`: `tsc -p tsconfig.build.json` to `dist/`, without tests
+- `scripts/check.sh`: everything CI's `check` job runs, one line per step.
+  Done means it passes.
+- `scripts/new-worktree.sh <branch>`: the next task's worktree;
+  `scripts/setup-worktree.sh` (`pnpm install --frozen-lockfile`, and the main checkout's `.env`)
+  runs inside it.
+- `scripts/cleanup-merged.sh [--apply]`: after a merge, lists (or with
+  `--apply` removes) worktrees and local branches whose PR merged.
+
+## Code rules
+
+- Relative imports name the `.ts` file (`./greet.ts`); the build rewrites
+  them to `.js`. Only erasable syntax (`erasableSyntaxOnly`): no `enum`,
+  `namespace`, or constructor parameter properties.
+- Tests sit beside the code as `src/*.test.ts`. Coverage thresholds sit
+  just under the current numbers; raise them when coverage rises, never
+  lower them to pass.
+- `@types/node` follows the pinned LTS's major. When a new LTS lands
+  (each October), raise `.nvmrc` and `@types/node` together by hand; Dependabot skips its majors, which would
+  otherwise jump to the newest Node rather than the LTS.
+- TypeScript stays on `~6.0` until typescript-eslint supports newer
+  (Dependabot ignores 6.1 and up until then).
+- Dependency ranges are open upward. When something breaks after a fresh
+  install, check the library's changelog first.
 
 ## Docs
 
@@ -52,8 +105,12 @@ the workflow, indexed in its `README.md`.
   workaround or ask first.
 - Never commit secrets. `.env` files are gitignored; variable names are
   documented in `.env.example`. Never read, print or edit a real `.env`.
-- Adding a runtime dependency is a design decision for the owner, not an
-  implementation detail.
+- Adding a runtime dependency is a design decision, not an
+  implementation detail. In this project the owner has pre-approved
+  Vite, Vitest, Playwright, axe-core and their companions, chokidar, and
+  any other the agent concludes is needed
+  ([decision 0009](docs/decisions/0009-unattended-agent-run.md)); the PR
+  that adds one names it and says why.
 - CI's required checks are named by job id in the `main` ruleset. Don't
   rename a job without updating the ruleset, and don't add `paths:`
   filters to the `pull_request` trigger (a required check that never runs
@@ -144,6 +201,8 @@ planning and reviewing.
 Workload: one focus repo a week, plus at most one side repo; at most 8 of
 the owner's PRs merged a day; the owner deep-reads up to 10 PRs a week. PRs
 opened from the weekly status report's feedback count toward neither.
+In this project, agent PRs are exempt from the 8-a-day limit
+([decision 0009](docs/decisions/0009-unattended-agent-run.md)).
 
 Toolset repos: dotfiles, quick-start-repo, job-huntinator
 
@@ -259,7 +318,8 @@ Plans one change; read-only, never edits.
      when line. For each task: a branch name, the files to change, the
      tests to add, the rules and decision records that apply, and how to
      verify it beyond `scripts/check.sh`.
-   - New dependencies (the owner's call), decision records to propose,
+   - New dependencies (pre-approved in this project by decision 0009;
+     name each one and say why), decision records to propose,
      and docs or roadmap updates.
    - Open questions only the owner can answer.
 
@@ -318,7 +378,7 @@ service.
 
 ### Merging
 
-Merges: owner
+Merges: agents
 
 The owner sets this line to `owner` or `agents`, per project; agents
 never change it.
@@ -332,9 +392,9 @@ never change it.
   then runs `scripts/cleanup-merged.sh --apply` and reports what merged.
   If GitHub refuses because the branch is behind `main`, it merges
   `origin/main` into the branch, pushes, and waits for the checks again.
-  A PR waits for the owner instead when it adds a runtime dependency,
-  publishes a release, or changes `.github/`, `.githooks/`,
-  `.claude/settings.json` or this section.
+  A PR waits for the owner instead when it publishes a release, or
+  changes `.github/`, `.githooks/`, `.claude/settings.json` or this
+  section.
 
 Switching to `agents` also means deleting `"Bash(gh pr merge *)"` from
 the `deny` list in `.claude/settings.json`, which blocks merging while

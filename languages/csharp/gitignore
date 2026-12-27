@@ -1,7 +1,0 @@
-# .NET
-bin/
-obj/
-TestResults/
-*.user
-*.suo
-.vs/

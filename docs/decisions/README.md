@@ -15,7 +15,10 @@ later change can tell a deliberate choice from an accident.
   `Proposed · date`. It can be edited or withdrawn until the owner writes
   the Why and sets it to `Accepted · date`; until then it isn't in force.
 - The **Why** is the owner's. Agents draft Context and Consequences from
-  the history and leave the Why as `TODO(Alex)`.
+  the history and leave the Why as `TODO(Alex)`. In this project the
+  main session drafts the Why instead, marked "(drafted by Claude)", and
+  the record can be `Accepted` with it; the owner may rewrite it
+  ([0009](0009-unattended-agent-run.md)).
 
 The records below came with the
 [quick-start-repo](https://github.com/AlexLe08/quick-start-repo) template;
@@ -31,3 +34,4 @@ they hold for this project until a new record supersedes one.
 | [0006](0006-working-habits.md)                              | Four working habits in `AGENTS.md`, with the Workload and Toolset repos lines; a Threat model section and Revisit when line in records                                                                                                                          | Accepted · 2026-12-15; superseded in part by 0007 (a deep read marked with a label, not a comment; up to 10 deep reads a week) |
 | [0007](0007-deep-reads-drawn-from-candidates.md)            | A deep read is marked with a `deep-read` label, no comment needed; up to 10 a week, drawn from the candidates (PRs over 600 lines or habit 2 changes), habit 2's first; unlabelled ones are listed in the weekly report; a plan with more than 10 says so first | Accepted · 2026-12-22                                                                                                          |
 | [0008](0008-prs-labelled-by-type-docs-and-accessibility.md) | PRs labelled by type from the title (`docs`, `deps` and `ci` too), and by the agent for documentation and accessibility; `deep-read` and triage labels the owner's                                                                                              | Accepted · 2026-12-22                                                                                                          |
+| [0009](0009-unattended-agent-run.md)                        | Agents build M0 to M3 unattended: `Merges: agents`, agents draft the Why, dependencies pre-approved, no 8-a-day limit, stop before M4                                                                                                                           | Accepted · 2026-12-27                                                                                                          |
