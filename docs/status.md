@@ -9,7 +9,8 @@ The agent that just worked replaces the fields below in every commit
 - Branch: claude/chore-project-setup
 - Done: TypeScript scaffold (pnpm, Vitest, Node 26), CI steps for
   Playwright, decision 0009 (unattended run), product brief in
-  `docs/kickoff.md`.
+  `docs/kickoff.md`; reviewer findings fixed (Why and Node pin wording
+  made consistent with decision 0009).
 - Next: the owner merges this PR, applies `docs/github-setup.md`, then
   says "Go"; M0 starts.
 - Open questions: none

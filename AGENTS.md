@@ -29,7 +29,7 @@ the workflow, indexed in its `README.md`.
 
 ## Commands
 
-TypeScript on Node's latest LTS (`.nvmrc` says `lts/*`, which nvm,
+TypeScript on Node 26, the current LTS (`.nvmrc` pins `26`, which nvm,
 fnm, mise and CI all read), ES modules only, pnpm for packages. Use the
 package manager the lockfile belongs to: this project has
 `pnpm-lock.yaml`, so pnpm. Switching to another means replacing the
@@ -72,8 +72,8 @@ record.
 - Tests sit beside the code as `src/*.test.ts`. Coverage thresholds sit
   just under the current numbers; raise them when coverage rises, never
   lower them to pass.
-- `@types/node` follows the LTS's major. When a new LTS lands (each
-  October), raise it by hand; Dependabot skips its majors, which would
+- `@types/node` follows the pinned LTS's major. When a new LTS lands
+  (each October), raise `.nvmrc` and `@types/node` together by hand; Dependabot skips its majors, which would
   otherwise jump to the newest Node rather than the LTS.
 - TypeScript stays on `~6.0` until typescript-eslint supports newer
   (Dependabot ignores 6.1 and up until then).
@@ -318,7 +318,8 @@ Plans one change; read-only, never edits.
      when line. For each task: a branch name, the files to change, the
      tests to add, the rules and decision records that apply, and how to
      verify it beyond `scripts/check.sh`.
-   - New dependencies (the owner's call), decision records to propose,
+   - New dependencies (pre-approved in this project by decision 0009;
+     name each one and say why), decision records to propose,
      and docs or roadmap updates.
    - Open questions only the owner can answer.
 

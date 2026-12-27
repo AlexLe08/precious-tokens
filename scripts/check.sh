@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The checks CI runs (.github/workflows/ci.yml, the `check` job): lint,
-# formatting, unused code, type-check, tests with coverage, then the
-# build.
+# formatting, unused code, type-check, tests with coverage, the build,
+# then end-to-end tests once package.json defines test:e2e (run
+# `pnpm test:e2e:setup` once first; CI runs it every time).
 # Prints one line per step; the full output of each goes to
 # .logs/<step>.log, and a failing step also prints its last 30 lines.
 #

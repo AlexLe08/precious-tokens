@@ -15,7 +15,10 @@ later change can tell a deliberate choice from an accident.
   `Proposed · date`. It can be edited or withdrawn until the owner writes
   the Why and sets it to `Accepted · date`; until then it isn't in force.
 - The **Why** is the owner's. Agents draft Context and Consequences from
-  the history and leave the Why as `TODO(Alex)`.
+  the history and leave the Why as `TODO(Alex)`. In this project the
+  main session drafts the Why instead, marked "(drafted by Claude)", and
+  the record can be `Accepted` with it; the owner may rewrite it
+  ([0009](0009-unattended-agent-run.md)).
 
 The records below came with the
 [quick-start-repo](https://github.com/AlexLe08/quick-start-repo) template;
