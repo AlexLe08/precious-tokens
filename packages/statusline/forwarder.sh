@@ -10,7 +10,15 @@
 # Node, which may not be on the PATH Claude Code runs commands with.
 
 umask 077
-home="${PRECIOUS_TOKENS_HOME:-$HOME/.precious-tokens}"
+# Claude Code doesn't pass PRECIOUS_TOKENS_HOME on, so the installed copy
+# (<home>/bin/statusline.sh) finds its home from its own path.
+home="${PRECIOUS_TOKENS_HOME:-}"
+if [ -z "$home" ]; then
+  case $0 in
+    */bin/statusline.sh) home=$(cd "$(dirname "$0")/.." && pwd) ;;
+    *) home="$HOME/.precious-tokens" ;;
+  esac
+fi
 spool="$home/spool/claude-code"
 
 payload=$(cat)
@@ -32,11 +40,33 @@ fields=$(printf '%s\n' "$payload" | awk '
     if (match(t, /^[0-9.]+/)) return substr(t, 1, RLENGTH)
     return ""
   }
-  # The same, but only inside the object that follows "section".
-  function within(s, section, key,   i) {
+  # The text of the object that follows "section", up to its matching
+  # brace, so a key missing there is not found in a later object. Braces
+  # inside strings are skipped.
+  function body(s, section,   i, c, depth, quoted, n) {
     i = index(s, "\"" section "\"")
     if (i == 0) return ""
-    return value(substr(s, i), key)
+    s = substr(s, i + length(section) + 2)
+    # The value must itself be an object (not null), or the next object
+    # in the payload would be read instead.
+    sub(/^[ \t\r\n]*:[ \t\r\n]*/, "", s)
+    if (substr(s, 1, 1) != "{") return ""
+    i = 1
+    depth = 0; quoted = 0; n = length(s)
+    for (; i <= n; i++) {
+      c = substr(s, i, 1)
+      if (quoted) {
+        if (c == "\\") i++
+        else if (c == "\"") quoted = 0
+      } else if (c == "\"") quoted = 1
+      else if (c == "{") depth++
+      else if (c == "}") { depth--; if (depth == 0) return substr(s, 1, i) }
+    }
+    return ""
+  }
+  # The value of key inside the object that follows "section".
+  function within(s, section, key) {
+    return value(body(s, section), key)
   }
   {
     printf "%s\037%s\037%s\037%s", value($0, "session_id"), \
@@ -66,12 +96,12 @@ fi
 
 # The user's own status line, saved by `precious-tokens install-statusline`
 # in a plain file so this script never has to parse JSON to find it. It
-# runs the way Claude Code ran it: through the user's shell, with the same
-# payload on stdin, and its exit code becomes ours.
+# runs the way Claude Code runs status line commands: through /bin/sh,
+# with the same payload on stdin, and its exit code becomes ours.
 wrapped="$home/wrapped-command"
 if [ -s "$wrapped" ]; then
   command=$(cat "$wrapped")
-  printf '%s\n' "$payload" | "${SHELL:-/bin/sh}" -c "$command"
+  printf '%s\n' "$payload" | /bin/sh -c "$command"
   exit $?
 fi
 

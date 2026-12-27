@@ -41,6 +41,11 @@ function setup(settings?: unknown): Paths {
   return paths;
 }
 
+function settingsCommand(paths: Paths): string {
+  const statusLine = settingsOf(paths).statusLine as { command: string };
+  return statusLine.command;
+}
+
 function settingsOf(paths: Paths): Record<string, unknown> {
   return JSON.parse(readFileSync(paths.claudeSettings, "utf8")) as Record<
     string,
@@ -205,6 +210,28 @@ describe("installStatusLine", () => {
     });
   });
 
+  it("works with a custom home that Claude Code doesn't pass on", async () => {
+    const home = mkdtempSync(join(tmpdir(), "pt-install-"));
+    const paths = resolvePaths(
+      { PRECIOUS_TOKENS_HOME: join(home, "custom place") },
+      home,
+    );
+    mkdirSync(paths.claudeDir, { recursive: true });
+    writeFileSync(
+      paths.claudeSettings,
+      JSON.stringify({ statusLine: { type: "command", command: "echo mine" } }),
+    );
+    await installStatusLine(paths, forwarderSource, now);
+    const result = spawnSync("sh", ["-c", settingsCommand(paths)], {
+      input: '{"session_id":"s2"}',
+      encoding: "utf8",
+      // No PRECIOUS_TOKENS_HOME, as when Claude Code runs it.
+      env: { PATH: process.env.PATH, HOME: home },
+    });
+    expect(result.stdout).toBe("mine\n");
+    expect(existsSync(join(paths.spool, "s2.json"))).toBe(true);
+  });
+
   it("makes the forwarder run the wrapped status line", async () => {
     const paths = setup({
       statusLine: { type: "command", command: "echo wrapped-ok" },
@@ -265,6 +292,31 @@ describe("uninstallStatusLine", () => {
     const result = await uninstallStatusLine(paths, now);
     expect(result.outcome).toBe("changed-since-install");
     expect(settingsOf(paths)).toEqual(changed);
+  });
+
+  it("treats a command that only mentions our forwarder as the user's", async () => {
+    const paths = setup({});
+    await installStatusLine(paths, forwarderSource, now);
+    const mine = {
+      statusLine: {
+        type: "command",
+        command: `${paths.forwarder} | tr a-z A-Z`,
+      },
+    };
+    writeFileSync(paths.claudeSettings, JSON.stringify(mine));
+    expect((await uninstallStatusLine(paths, now)).outcome).toBe(
+      "changed-since-install",
+    );
+    expect(settingsOf(paths)).toEqual(mine);
+  });
+
+  it("leaves settings alone when the saved status line is damaged", async () => {
+    const paths = setup({ statusLine: { type: "command", command: "echo x" } });
+    await installStatusLine(paths, forwarderSource, now);
+    writeFileSync(paths.wrappedStatusLine, "{ damaged");
+    const before = readFileSync(paths.claudeSettings, "utf8");
+    await expect(uninstallStatusLine(paths, now)).rejects.toThrow(/damaged/);
+    expect(readFileSync(paths.claudeSettings, "utf8")).toBe(before);
   });
 
   it("does nothing when it was never installed", async () => {

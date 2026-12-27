@@ -70,6 +70,29 @@ describe.each(shells)("the forwarder under %s", (...shell) => {
   });
 });
 
+describe("reading the payload", () => {
+  it("doesn't take a context % from another section when it's missing", () => {
+    const result = run(
+      '{"session_id":"a","context_window":{"current_usage":{"input_tokens":1}},"rate_limits":{"five_hour":{"used_percentage":40}}}',
+    );
+    expect(result.stdout).toBe("Claude · 5h 40%\n");
+  });
+
+  it("doesn't read the next object when a section is null", () => {
+    const result = run(
+      '{"session_id":"a","rate_limits":{"five_hour":null,"seven_day":{"used_percentage":50}}}',
+    );
+    expect(result.stdout).toBe("Claude\n");
+  });
+
+  it("isn't thrown by braces and quotes inside strings", () => {
+    const result = run(
+      '{"session_id":"a","session_name":"a } \\" {","context_window":{"current_usage":null,"used_percentage":12}}',
+    );
+    expect(result.stdout).toBe("Claude · ctx 12%\n");
+  });
+});
+
 describe("the spool", () => {
   it("is private to the user and holds no temp files afterwards", () => {
     const result = run(fixture("03-after-response.json"));
