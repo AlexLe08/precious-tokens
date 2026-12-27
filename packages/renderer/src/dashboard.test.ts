@@ -115,9 +115,9 @@ describe("renderDashboard", () => {
     expect(context?.detail).toMatch(/first response/);
     expect(fiveHour?.figure).toBe("unknown");
     expect(fiveHour?.detail).toMatch(/waiting for Claude Code's next report/);
-    expect(
-      el.querySelector('[role="meter"]')?.getAttribute("aria-valuetext"),
-    ).toBe("unknown");
+    const bar = el.querySelector('[role="meter"]');
+    expect(bar?.getAttribute("aria-valuetext")).toBe("unknown");
+    expect(bar?.getAttribute("aria-valuenow")).toBe("0");
   });
 
   it("explains how to start when there is no session or no limits", () => {

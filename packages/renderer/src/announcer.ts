@@ -49,6 +49,7 @@ export class Announcer {
   #last = Number.NEGATIVE_INFINITY;
   #queued = new Map<string, string>();
   #timer: ReturnType<typeof setTimeout> | null = null;
+  #speak: ReturnType<typeof setTimeout> | null = null;
 
   constructor(region: HTMLElement, now: () => number = Date.now) {
     this.#region = region;
@@ -81,13 +82,17 @@ export class Announcer {
     this.#last = this.#now();
     // Clearing first makes a repeated message count as new.
     this.#region.textContent = "";
-    setTimeout(() => {
+    if (this.#speak) clearTimeout(this.#speak);
+    this.#speak = setTimeout(() => {
+      this.#speak = null;
       this.#region.textContent = message;
     }, 50);
   }
 
   stop(): void {
     if (this.#timer) clearTimeout(this.#timer);
+    if (this.#speak) clearTimeout(this.#speak);
     this.#timer = null;
+    this.#speak = null;
   }
 }

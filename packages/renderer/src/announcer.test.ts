@@ -99,6 +99,14 @@ describe("Announcer", () => {
     );
   });
 
+  it("says nothing once stopped", () => {
+    announcer.announce(up("context", 80));
+    advance(GATHER_MS + 10);
+    announcer.stop();
+    advance(1_000);
+    expect(region.textContent).toBe("");
+  });
+
   it("ignores events it doesn't speak", () => {
     announcer.announce({ ...up("5h", 50), direction: "down" });
     advance(MIN_INTERVAL_MS);
