@@ -42,20 +42,28 @@ record.
 - `pnpm-workspace.yaml`: pnpm's settings. `allowBuilds` says which
   dependencies may run install scripts; when an install fails on a new
   one, read what its script does before `pnpm approve-builds` allows it.
-- `pnpm start` / `pnpm dev`: run `src/index.ts` (once / on every save).
-  Node strips the types itself, so nothing is built first.
+- A pnpm workspace ([decision 0010](docs/decisions/0010-workspace-layout-and-tooling.md)):
+  `packages/core` (shared model), and, as M1 adds them,
+  `packages/collector` (Node daemon), `packages/statusline` (POSIX shell
+  forwarder) and `packages/renderer` (Vite). Every TypeScript package
+  defines `typecheck: tsc --noEmit`; `pnpm typecheck` skips a package
+  without one. Node runs the Node packages' source directly (type
+  stripping), so nothing is built first. Root scripts cover every
+  package; `pnpm --filter <package> <script>` runs one package's.
 - `pnpm lint`: ESLint with typescript-eslint's recommended rules, plus
-  `no-floating-promises` and `no-misused-promises` (type-aware) on `src/`
+  `no-floating-promises` and `no-misused-promises` (type-aware) on `packages/*/src/`
 - `pnpm format` / `pnpm format:check`: Prettier, with its defaults
 - `pnpm knip`: knip, for unused files, exports and dependencies. It
   finds entry points from `package.json` and the tools' configs; tell it
   about anything else in `knip.json`, rather than exporting or depending
   on something just to quiet it.
-- `pnpm typecheck`: `tsc --noEmit`, strict, with
-  `noUncheckedIndexedAccess`
-- `pnpm test`: Vitest with coverage, `src/**/*.test.ts`; fails below the
-  thresholds in `vitest.config.ts` (`pnpm test:watch` watches)
-- `pnpm build`: `tsc -p tsconfig.build.json` to `dist/`, without tests
+- `pnpm typecheck`: each package's `tsc --noEmit` (its `tsconfig.json`
+  extends `tsconfig.base.json`), strict, with `noUncheckedIndexedAccess`
+- `pnpm test`: Vitest with coverage, every package's
+  `src/**/*.test.ts`; fails below the thresholds in the root
+  `vitest.config.ts` (`pnpm test:watch` watches)
+- `pnpm build`: each package's `build` script, where it has one (the
+  renderer's Vite build)
 - `scripts/check.sh`: everything CI's `check` job runs, one line per step.
   Done means it passes.
 - `scripts/new-worktree.sh <branch>`: the next task's worktree;
@@ -66,10 +74,11 @@ record.
 
 ## Code rules
 
-- Relative imports name the `.ts` file (`./greet.ts`); the build rewrites
-  them to `.js`. Only erasable syntax (`erasableSyntaxOnly`): no `enum`,
+- Relative imports name the `.ts` file (`./model.ts`), as Node's type
+  stripping needs; another package is imported by its name
+  (`@precious-tokens/core`). Only erasable syntax (`erasableSyntaxOnly`): no `enum`,
   `namespace`, or constructor parameter properties.
-- Tests sit beside the code as `src/*.test.ts`. Coverage thresholds sit
+- Tests sit beside the code as `packages/<name>/src/*.test.ts`. Coverage thresholds sit
   just under the current numbers; raise them when coverage rises, never
   lower them to pass.
 - `@types/node` follows the pinned LTS's major. When a new LTS lands

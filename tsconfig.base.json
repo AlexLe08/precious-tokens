@@ -1,0 +1,34 @@
+{
+  // Shared by every package's tsconfig.json, which adds its own lib,
+  // types and include. Nothing is emitted: Node runs the Node packages'
+  // source directly (type stripping) and Vite builds the renderer
+  // (docs/decisions/0010-workspace-layout-and-tooling.md).
+  "compilerOptions": {
+    "noEmit": true,
+
+    // Node runs this as ES modules; `node src/index.ts` strips the types.
+    "module": "nodenext",
+    "target": "es2024",
+    "strict": true,
+    // An index or key lookup can be undefined (arr[i], record[key]), so
+    // the code has to say what happens then.
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+
+    // What Node's type stripping and other single-file tools need: every
+    // file stands alone, type-only imports say so, and no TypeScript-only
+    // runtime syntax (enum, namespace, parameter properties).
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "erasableSyntaxOnly": true,
+    "moduleDetection": "force",
+    "noUncheckedSideEffectImports": true,
+
+    // Relative imports name the source file (`./model.ts`), as Node needs.
+    "allowImportingTsExtensions": true,
+
+    "skipLibCheck": true
+  }
+}

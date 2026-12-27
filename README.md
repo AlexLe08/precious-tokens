@@ -17,17 +17,12 @@ Then:
 ```sh
 # install the locked dependencies
 pnpm install --frozen-lockfile
-# run src/index.ts, restarting on save
-pnpm dev
 # lint, format, typecheck, tests and build: what CI runs
 scripts/check.sh
 ```
 
-Settings come from environment variables, each listed in `.env.example`.
-`cp .env.example .env` and fill in your own values; `.env` is gitignored,
-and `start` and `dev` load it when it exists.
-
-In VS Code, F5 runs `src/index.ts` under the debugger. To debug a test,
+The code is a pnpm workspace under `packages/`; see
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). To debug a test in VS Code,
 run its command in a JavaScript Debug Terminal; it stops at your
 breakpoints.
 

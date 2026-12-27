@@ -8,7 +8,7 @@ export default defineConfig([
   {
     // A promise nobody awaits or catches becomes an unhandled rejection,
     // which crashes the Node process. These rules need type information.
-    files: ["src/**/*.ts"],
+    files: ["packages/*/src/**/*.ts"],
     languageOptions: { parserOptions: { projectService: true } },
     rules: {
       "@typescript-eslint/no-floating-promises": "error",
