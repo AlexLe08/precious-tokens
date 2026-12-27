@@ -51,12 +51,16 @@ export async function startDaemon(options: DaemonOptions): Promise<Daemon> {
   }
   try {
     await history?.start();
+    const historyDb = db;
     const server = await startServer({
       store,
       port: options.port,
       dev: options.dev,
       staticDir: options.staticDir,
-      history: (range) => historyFor(db, "claude-code", range, Date.now()),
+      // No store, no route: /api/history is then 404 and charts say so.
+      history: historyDb
+        ? (range) => historyFor(historyDb, "claude-code", range, Date.now())
+        : undefined,
     });
     return {
       url: server.url,

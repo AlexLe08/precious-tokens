@@ -354,3 +354,46 @@ describe("mountPicker", () => {
     expect(description.textContent).toBe("The beta theme.");
   });
 });
+
+describe("history for themes", () => {
+  it("passes requests through, and answers null when it can't", async () => {
+    const a = fakeTheme("alpha");
+    const b = fakeTheme("beta");
+    const reply = {
+      provider: "p",
+      range: "7d" as const,
+      step: "day" as const,
+      points: [],
+      models: [],
+    };
+    let fail = false;
+    const engine = new ThemeEngine({
+      stage: document.createElement("div"),
+      textLayer: document.createElement("section"),
+      announcer: { announce: () => {} },
+      themes: [a.theme, b.theme],
+      storage: memoryStorage(),
+      raf,
+      history: async () => {
+        if (fail) throw new Error("offline");
+        return reply;
+      },
+    });
+    engine.start();
+    const ctx = a.ctx();
+    expect(await ctx?.history("7d")).toBe(reply);
+    fail = true;
+    expect(await ctx?.history("7d")).toBeNull();
+    fail = false;
+    // A theme that was switched away from gets nothing more.
+    engine.select("beta");
+    expect(await ctx?.history("7d")).toBeNull();
+    expect(await b.ctx()?.history("7d")).toBe(reply);
+  });
+
+  it("answers null when the page has no history source", async () => {
+    const { engine, a } = setup();
+    engine.start();
+    expect(await a.ctx()?.history("24h")).toBeNull();
+  });
+});

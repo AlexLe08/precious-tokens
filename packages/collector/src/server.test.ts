@@ -136,6 +136,38 @@ describe("startServer", () => {
     return store;
   }
 
+  it("serves history for a known range, and nothing else", async () => {
+    const store = new UsageStore(() => 5);
+    store.registerProvider({ id: "p", displayName: "P", capabilities: [] });
+    const asked: string[] = [];
+    server = await startServer({
+      store,
+      port: 0,
+      staticDir: null,
+      history: (range) => {
+        asked.push(range);
+        return { provider: "p", range, step: "hour", points: [], models: [] };
+      },
+    });
+    const res = await get("/api/history?range=7d");
+    expect(res.status).toBe(200);
+    expect(res.headers["content-type"]).toMatch(/^application\/json/);
+    expect(JSON.parse(res.body)).toMatchObject({ range: "7d" });
+    expect((await get("/api/history")).status).toBe(200);
+    expect((await get("/api/history?range=1y")).status).toBe(400);
+    expect((await get("/api/history?range=24h&model=x")).status).toBe(400);
+    expect(
+      (await get("/api/history?range=24h", { origin: "https://evil.example" }))
+        .status,
+    ).toBe(403);
+    expect(asked).toEqual(["7d", "24h"]);
+  });
+
+  it("has no history route without a history source", async () => {
+    await start();
+    expect((await get("/api/history?range=24h")).status).toBe(404);
+  });
+
   it("serves the state as JSON with protective headers", async () => {
     await start();
     const res = await get("/api/state");
