@@ -6,11 +6,12 @@ part are in [`docs/decisions/`](decisions/README.md); data formats are in
 
 ## Principles
 
-From the [product brief](kickoff.md), in priority order when they
-conflict:
+From the [product brief](kickoff.md):
 
 1. **100% local.** No telemetry, no network calls beyond 127.0.0.1.
-2. **Least privilege.** Read only files the AI tools already write. No
+2. **Least privilege.** Read only files the AI tools already write. The
+   one write outside our own folder is the opt-in, reversible status line
+   install in `~/.claude/settings.json`. No
    OAuth tokens, no undocumented endpoints.
 3. **Glanceable and accessible.** Every theme exposes the real numbers
    as text; `prefers-reduced-motion` is respected; colour is never the
@@ -68,12 +69,16 @@ Claude Code pipes a JSON payload to the status line command after each
 response. Our forwarder:
 
 1. Reads stdin once into memory.
-2. Writes it atomically (temp file + `mv`) to
+2. Writes it atomically (a `.<name>.tmp` file, then `mv`) to
    `~/.precious-tokens/spool/claude-code/<session_id>.json`, mode `600`,
-   with the session id reduced to `[A-Za-z0-9_-]`.
+   with the session id reduced to `[A-Za-z0-9_-]`. The daemon ignores
+   `*.tmp` files (deleting ones over a minute old, left when Claude Code
+   cancels a run) and keys sessions on the `session_id` inside the file,
+   not the file name.
 3. If the user had a status line before installing, pipes the same
-   payload to that command and prints its output unchanged. Otherwise it
-   prints a short default line.
+   payload to that command (read from
+   `~/.precious-tokens/wrapped-command`, a plain `600` file) and prints
+   its output unchanged. Otherwise it prints a short default line.
 
 It never talks to the network and never fails the status line: any error
 in step 2 is ignored, so Claude Code's own display can't break because of
@@ -82,8 +87,14 @@ it starts.
 
 `precious-tokens install-statusline` edits `~/.claude/settings.json`:
 it backs up the file, remembers the existing `statusLine` (in
-`~/.precious-tokens/wrapped-statusline.json`), and points `statusLine`
-at the forwarder. `uninstall-statusline` puts the original back.
+`~/.precious-tokens/wrapped-statusline.json`, plus its command in
+`wrapped-command`), and points `statusLine.command` at the forwarder,
+keeping `padding` and `refreshInterval`. It writes through a symlinked
+`settings.json` to its target rather than replacing the link.
+`uninstall-statusline` puts the original back, but only while
+`statusLine` still points at our forwarder. A `statusLine` in project
+or managed settings overrides the user's, so the installer warns that
+such projects send no live data.
 
 ## Normalized model
 
@@ -110,7 +121,7 @@ interface ProviderState {
 
 interface LimitWindow {
   kind: "5h" | "weekly" | "spend";
-  usedPct: number; // 0-100, as reported
+  usedPct: number | null; // 0-100, as reported; null once reset and not yet re-reported
   resetsAt: number | null; // epoch ms
   stale: boolean; // resetsAt has passed; waiting for fresh data
 }
@@ -149,8 +160,10 @@ type UsageEvent =
 recently updated one, unless the user pins another. Themes get it as
 `ctx.focus`; the Dashboard also lists every session.
 
-**Staleness:** a limit whose `resetsAt` has passed is shown as reset
-(0%) and marked stale until a fresh payload arrives, and the daemon
+**Staleness:** a limit whose `resetsAt` has passed has `usedPct: null`
+and `stale: true` ("reset, waiting for data") until a fresh payload
+arrives; it isn't shown as 0%, because usage elsewhere (claude.ai) may
+already count against the new window. The daemon
 emits `limitReset` at that moment (it sets a timer for the nearest
 `resetsAt`). A session not updated for 30 minutes is shown as idle; one
 idle for 24 hours is dropped from the live view and its spool file
@@ -170,9 +183,12 @@ to change it), read-only:
 | `GET /*`               | The built renderer, from the same origin                                   |
 
 Every request must carry a `Host` of `127.0.0.1:<port>` or
-`localhost:<port>` (blocks DNS rebinding). Requests with an `Origin`
-header that isn't the daemon's own are refused, and no CORS headers are
-ever sent, so other web pages can't read the data. There are no write
+`localhost:<port>` (blocks DNS rebinding). Requests whose
+`Sec-Fetch-Site` is `cross-site` or `same-site`, or with an `Origin`
+(including `null`) that doesn't match the `Host`, are refused, and no
+CORS headers are ever sent, so other web pages can't read the data.
+Static files are served only from a list of the renderer's built files
+made at startup, never by mapping the URL to a path. There are no write
 routes: data only enters through files.
 
 The full state is small (a few KB), so SSE sends the whole state on each
@@ -204,11 +220,11 @@ That keeps the parsers portable if the collector moves into a desktop
 shell's own runtime later.
 
 - **`claude-code` live** (M1): watches the spool directory.
-- **`claude-code` history** (M3): reads `~/.claude/projects/**.jsonl`
+- **`claude-code` history** (M3): reads `~/.claude/projects/**/*.jsonl`
   incrementally (byte offsets per file), deduplicates by
   (`message.id`, `requestId`), and stores hourly token buckets per
-  model in `node:sqlite`, so history outlives Claude Code's 30-day
-  cleanup.
+  model in `node:sqlite` (its own decision record in M3), so history
+  outlives Claude Code's 30-day cleanup.
 - **`codex`** (M5): `~/.codex/sessions/`, to be verified on a real install.
 
 ## Renderer and themes
@@ -250,6 +266,12 @@ Particle-heavy themes (Snowfall) use one `<canvas>`; the rest use SVG
 and DOM.
 
 ## Desktop shell (M4, not decided)
+
+The brief asks for Tauri vs Electron, and our own window vs Übersicht,
+to be compared in M0. That comparison is deferred to M4 on purpose: it
+needs measurements on a Mac, which the unattended M0 to M3 run doesn't
+have ([decision 0009](decisions/0009-unattended-agent-run.md)), and
+nothing before M4 depends on it.
 
 Tauri vs Electron, and how the Node collector ships with it (a Node
 sidecar would cost a large part of Tauri's memory advantage), is decided

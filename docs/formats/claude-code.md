@@ -67,9 +67,11 @@ lower than before. Captured sequence (one session):
 | 4   | `/compact` done | null              | 0                                        | same          |
 | 5   | response        | 3                 | 28 834 (was ~7 000 compacted + new turn) | same          |
 
-So the live adapter reports a `compacted` event when a session that had
-tokens reports `total_input_tokens: 0` with `current_usage: null`. The
-transcript confirms it (below), which the history adapter can use.
+So a session that had tokens and then reports `total_input_tokens: 0`
+with `current_usage: null` has probably been compacted. A resumed
+session may look the same (not verified), so the live adapter confirms
+it from the transcript's `compact_boundary` record (below) before
+emitting a `compacted` event.
 
 ## Transcripts (history)
 

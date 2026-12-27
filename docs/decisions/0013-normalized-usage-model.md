@@ -28,7 +28,8 @@ Options:
 burnRatePerHour }`, as in [ARCHITECTURE.md](../ARCHITECTURE.md). Every
 metric is `null` when the provider can't supply it or hasn't yet; no
 value is ever estimated to fill a gap. Limits whose `resetsAt` passed
-are shown as reset and marked `stale`. Events (`sessionStarted`,
+have `usedPct: null` and `stale: true` ("reset, waiting for data"), not
+0%, since usage elsewhere may already count against the new window. Events (`sessionStarted`,
 `compacted`, `limitReset`, `thresholdCrossed`) are derived by the daemon
 by comparing successive states, so every theme sees the same events.
 
@@ -43,8 +44,10 @@ happened.
 - Themes handle `null` for every metric, which the shared text layer
   shows as "no data yet" rather than 0.
 - Compaction detection from the status line is inferred (tokens drop to
-  0 with `current_usage: null`); the transcript's `compact_boundary`
-  record confirms it once the history adapter exists.
+  0 with `current_usage: null`), which a resumed session may also look
+  like. The live adapter therefore only emits `compacted` when the
+  session's transcript (`transcript_path`, read from its end) holds a
+  `compact_boundary` record newer than the session's previous report.
 - Limits: the focus heuristic can pick a session the user isn't
   watching when two are active; pinning covers it. Per-model limits
   (if a provider adds them) would need a new `kind`.
