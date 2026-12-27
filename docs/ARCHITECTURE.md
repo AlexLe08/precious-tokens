@@ -149,7 +149,7 @@ type UsageEvent =
   | {
       type: "thresholdCrossed";
       provider: string;
-      metric: string;
+      metric: "context" | LimitWindow["kind"];
       threshold: number;
       direction: "up" | "down";
       at: number;

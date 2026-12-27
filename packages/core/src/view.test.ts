@@ -126,6 +126,16 @@ describe("buildThemeView", () => {
     expect(view.tokensToday).toBe(1234);
   });
 
+  it("passes a pinned session through to the focus", () => {
+    const state: UsageState = {
+      generatedAt: 0,
+      providers: [provider({ sessions: [session("a", 1), session("b", 2)] })],
+    };
+    expect(buildThemeView(state, 0, { pinnedSessionId: "a" }).focus?.id).toBe(
+      "a",
+    );
+  });
+
   it("selects a provider by id", () => {
     const state: UsageState = {
       generatedAt: 0,
