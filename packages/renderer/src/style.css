@@ -72,6 +72,13 @@ select {
   background: var(--surface-1);
   color: var(--text-primary);
 }
+.scene {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 10;
+  max-block-size: 70vh;
+  border-radius: 12px;
+}
 .text-layer {
   background: var(--surface-1);
   border: 1px solid var(--border);
