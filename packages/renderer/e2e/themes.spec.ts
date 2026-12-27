@@ -59,3 +59,31 @@ test.describe("Snowfall", () => {
     expect((await shot()).equals(first)).toBe(true);
   });
 });
+
+test.describe("RPG HUD", () => {
+  test("shows the resources left, with numbers in words below", async ({
+    page,
+  }) => {
+    statusLine(86);
+    await page.goto("/");
+    await page.getByLabel("Theme").selectOption("rpg-hud");
+    await expect(page.locator(".rpg-mp .rpg-figure")).toHaveText("14 / 100");
+    await expect(page.locator(".effect-mana-low")).toHaveText("▲ Low mana");
+    await expect(
+      page.getByRole("region", { name: "All numbers" }),
+    ).toContainText("Context (demo) 86%, High");
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+
+  test("drops its animations with reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    statusLine(90);
+    await page.goto("/");
+    await page.getByLabel("Theme").selectOption("rpg-hud");
+    const track = page.locator(".rpg-mp .rpg-track");
+    await expect(track).toBeVisible();
+    expect(
+      await track.evaluate((el) => getComputedStyle(el).animationName),
+    ).toBe("none");
+  });
+});

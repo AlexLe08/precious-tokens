@@ -7,6 +7,7 @@ import { ThemeEngine } from "./engine.ts";
 import { percent } from "./format.ts";
 import { mountPicker } from "./picker.ts";
 import { dashboardTheme } from "./themes/dashboard.ts";
+import { rpgTheme } from "./themes/rpg.ts";
 import { snowfallTheme } from "./themes/snowfall.ts";
 import "./style.css";
 
@@ -41,7 +42,7 @@ const engine = new ThemeEngine({
   stage,
   textLayer: element("text-layer"),
   announcer: new Announcer(element("announcements")),
-  themes: [dashboardTheme(), snowfallTheme()],
+  themes: [dashboardTheme(), snowfallTheme(), rpgTheme()],
   storage: storage(),
   reducedMotionQuery: window.matchMedia("(prefers-reduced-motion: reduce)"),
 });

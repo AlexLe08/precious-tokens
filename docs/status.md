@@ -7,7 +7,7 @@ The agent that just worked replaces the fields below in every commit
 - Updated: 2026-12-27 by claude
 - Issue: none
 - Branch: claude/feat-history-adapter
-- Done: M1 and M2 merged (M2's last PR, the RPG HUD, is merging). M3-a
+- Done: M1 and M2 merged. M3-a
   on this branch: decision 0014 (history store, with a threat model),
   the transcript line reader, usage parser, `node:sqlite` store and
   history adapter, feeding `tokensToday` and `burnRatePerHour`.

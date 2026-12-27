@@ -295,6 +295,14 @@ under the scene says everything in words. Measured at about 4.8% of a
 core at 30 fps (headless Chromium, software rendering), close to the
 budget; the sky is painted once and copied each frame.
 
+**RPG HUD**, also from the brief, is a DOM and CSS status panel: MP is
+the context window left, HP the 5-hour limit left, Stamina the weekly
+limit left, and XP levels up every million tokens used today (from the
+history adapter, so it starts again each day). A limit reset is a rest at the inn,
+and status effects ("▲ Low mana", "⚠ Near defeat") say in words what
+the bars show. It needs no frame loop, and its CSS animations are off
+under reduced motion.
+
 ## Desktop shell (M4, not decided)
 
 The brief asks for Tauri vs Electron, and our own window vs Übersicht,
