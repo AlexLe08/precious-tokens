@@ -67,9 +67,7 @@ export function allowRequest(
   if (site === "cross-site" || site === "same-site") return false;
 
   const origin = header(headers, "origin");
-  if (origin !== undefined && !hosts.some((h) => origin === `http://${h}`)) {
-    return false;
-  }
+  if (origin !== undefined && origin !== `http://${host}`) return false;
   return true;
 }
 
