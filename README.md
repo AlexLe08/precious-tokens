@@ -87,6 +87,7 @@ A few more tools help, on top of the language's:
 - [docs/kickoff.md](docs/kickoff.md): the product brief and its milestones
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how it fits together
 - [docs/formats/claude-code.md](docs/formats/claude-code.md): the Claude Code data we read
+- [docs/handover.md](docs/handover.md): what the unattended run built, and what to check on a Mac
 - [docs/roadmap.md](docs/roadmap.md): where the project stands and what's next
 - [docs/decisions/](docs/decisions/): why things are the way they are
 - [docs/github-setup.md](docs/github-setup.md): repository settings and rulesets
