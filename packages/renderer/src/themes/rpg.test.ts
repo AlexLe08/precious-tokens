@@ -114,6 +114,13 @@ describe("rpgTheme", () => {
     expect(badges()).toEqual(["▲ Wounded"]);
     theme.update(buildThemeView(state(10, hurt(96)), now), null);
     expect(badges()).toEqual(["⚠ Near defeat"]);
+    const week = (pct: number): LimitWindow[] => [
+      { kind: "weekly", usedPct: pct, resetsAt: now + 1, stale: false },
+    ];
+    theme.update(buildThemeView(state(10, week(86)), now), null);
+    expect(badges()).toEqual(["▲ Tired"]);
+    theme.update(buildThemeView(state(10, week(99)), now), null);
+    expect(badges()).toEqual(["⚠ Exhausted"]);
     theme.update(buildThemeView(state(40), now), null);
     expect(badges()).toEqual([]);
   });

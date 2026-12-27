@@ -106,7 +106,9 @@
 .effect-mana-out,
 .effect-mana-low,
 .effect-near-defeat,
-.effect-wounded {
+.effect-wounded,
+.effect-exhausted,
+.effect-tired {
   border-color: #ff6b6b;
 }
 @keyframes rpg-warn {

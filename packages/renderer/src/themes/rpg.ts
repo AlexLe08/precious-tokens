@@ -81,6 +81,12 @@ export function effects(
   } else if (health === "high") {
     out.push({ id: "wounded", text: "▲ Wounded" });
   }
+  const stamina = level(view.limits.weekly?.usedPct ?? null);
+  if (stamina === "critical") {
+    out.push({ id: "exhausted", text: "⚠ Exhausted" });
+  } else if (stamina === "high") {
+    out.push({ id: "tired", text: "▲ Tired" });
+  }
   if (view.focusIdle) out.push({ id: "idle", text: "Resting at camp (idle)" });
   for (const e of recent) {
     if (e.until > view.now) out.push({ id: e.id, text: e.text });
