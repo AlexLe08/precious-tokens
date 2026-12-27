@@ -25,13 +25,6 @@ function item(
   return li;
 }
 
-/** The lines of text for one view, in reading order. */
-export function textLayerLines(view: ThemeView): string[] {
-  const list = document.createElement("ul");
-  fill(list, view);
-  return [...list.children].map((li) => li.textContent ?? "");
-}
-
 function fill(list: HTMLElement, view: ThemeView): void {
   if (view.focus) {
     list.append(
