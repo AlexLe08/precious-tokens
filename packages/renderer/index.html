@@ -10,12 +10,24 @@
   <body>
     <header class="top">
       <h1>precious-tokens</h1>
-      <p id="connection" class="connection" data-status="connecting">
-        Connecting…
-      </p>
+      <div class="controls">
+        <label for="theme-picker">Theme</label>
+        <select id="theme-picker"></select>
+        <p id="connection" class="connection" data-status="connecting">
+          Connecting…
+        </p>
+      </div>
     </header>
-    <main id="dashboard" aria-busy="true">
-      <p class="meta">Waiting for the collector…</p>
+    <main>
+      <div id="stage" class="stage" aria-busy="true">
+        <p class="meta">Waiting for the collector…</p>
+      </div>
+      <section
+        id="text-layer"
+        class="text-layer"
+        aria-label="All numbers"
+        hidden
+      ></section>
     </main>
     <div
       id="announcements"

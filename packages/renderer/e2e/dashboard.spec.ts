@@ -128,6 +128,14 @@ test("passes accessibility checks in dark mode", async ({ page }) => {
   await expectAccessible(page);
 });
 
+test("offers a labelled theme picker", async ({ page }) => {
+  await page.goto("/");
+  const picker = page.getByLabel("Theme");
+  await expect(picker).toHaveValue("dashboard");
+  await picker.focus();
+  await expect(picker).toBeFocused();
+});
+
 test("says so when the collector can't be reached", async ({ page }) => {
   await page.route("**/api/events", (route) => route.abort());
   await page.goto("/");

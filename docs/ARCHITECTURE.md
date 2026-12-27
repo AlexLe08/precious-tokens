@@ -229,16 +229,19 @@ shell's own runtime later.
 
 ## Renderer and themes
 
-The theme contract lives in `packages/core` so a theme can be written
-against it alone:
+The theme contract lives in `packages/core/src/theme.ts`, its own entry
+point (`@precious-tokens/core/theme`) because it needs DOM types, so a
+theme can be written against it alone:
 
 ```ts
 interface ThemeManifest {
   id: string;
   name: string;
   metrics: Array<"context" | "limits" | "tokens">;
+  description: string; // one sentence, for the picker
   reducedMotion: "supported" | "static-only";
   preferredSize: { width: number; height: number };
+  showsAllNumbers: boolean; // true hides the engine's text layer
 }
 
 interface Theme {
@@ -260,7 +263,11 @@ The engine owns: choosing and persisting the theme (`localStorage`), the
 and a polite live region for threshold crossings, rate-limited so it
 never chatters), the frame scheduler (one `requestAnimationFrame` loop,
 capped frame rate, paused when the page is hidden), and the reduced
-motion flag. Themes draw; they never announce on their own.
+motion flag (a theme is mounted again when it changes). Themes draw;
+they never announce on their own. The engine is
+`packages/renderer/src/engine.ts`; themes are in
+`packages/renderer/src/themes/`, and the picker is a labelled native
+`<select>`.
 
 Particle-heavy themes (Snowfall) use one `<canvas>`; the rest use SVG
 and DOM.
