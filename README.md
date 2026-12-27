@@ -29,8 +29,10 @@ outlives Claude Code's 30-day cleanup
 ([decision 0014](docs/decisions/0014-history-store-in-node-sqlite.md)).
 
 The dashboard shows the latest session's context window, your plan's
-5-hour and weekly limits with their reset times, and every session
-seen in the last day. Numbers are always written out, high values carry
+5-hour and weekly limits with their reset times, every session
+seen in the last day, and tokens: today's total, the burn rate, and a
+chart over 24 hours, 7 days or 30 days, with a table view and each
+model's share. Numbers are always written out, high values carry
 a word and an icon as well as a color, and threshold crossings are
 announced to screen readers.
 

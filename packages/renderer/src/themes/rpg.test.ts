@@ -48,6 +48,7 @@ const ctx = (reducedMotion: boolean) => ({
   requestFrame: () => {
     throw new Error("the HUD needs no frames");
   },
+  history: async () => null,
 });
 
 function mounted(at = now, reduced = false) {

@@ -1,7 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { spawnSync } from "node:child_process";
-import { readFileSync, readdirSync, rmSync } from "node:fs";
+import {
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "../../..");
@@ -141,4 +147,42 @@ test("says so when the collector can't be reached", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText(/Can't reach the collector/)).toBeVisible();
   errors.length = 0;
+});
+
+test("charts today's tokens from the transcripts, with a table view", async ({
+  page,
+}) => {
+  // A transcript as Claude Code writes it: one response on two lines.
+  const line = JSON.stringify({
+    type: "assistant",
+    timestamp: new Date().toISOString(),
+    requestId: "req_e2e",
+    message: {
+      id: "msg_e2e",
+      model: "claude-opus-5-5",
+      usage: {
+        input_tokens: 1000,
+        output_tokens: 234,
+        cache_creation_input_tokens: 0,
+        cache_read_input_tokens: 0,
+      },
+    },
+  });
+  const dir = join(home, "claude/projects/-e2e");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "session.jsonl"), `${line}\n${line}\n`);
+  await page.goto("/");
+  const card = page.getByRole("region", { name: "Tokens" });
+  await expect(card.getByText("1.2K tokens")).toBeVisible();
+  await expect(card.getByRole("img")).toHaveAccessibleName(
+    /^Tokens per hour over the last 24 hours: 1\.2K in all/,
+  );
+  await card.getByText("Show as a table").click();
+  await expect(card.getByRole("row")).toHaveCount(25);
+  await expect(card.getByRole("list", { name: "By model" })).toContainText(
+    "claude-opus-5-5",
+  );
+  await card.getByLabel("7 days").check();
+  await expect(card.getByRole("row")).toHaveCount(8);
+  await expectAccessible(page);
 });

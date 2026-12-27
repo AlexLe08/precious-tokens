@@ -22,9 +22,13 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `rm -rf .logs/e2e-home && node packages/collector/src/cli.ts start --port ${port}`,
+    command: `rm -rf .logs/e2e-home && mkdir -p .logs/e2e-home/claude/projects && node packages/collector/src/cli.ts start --port ${port}`,
     url: `http://127.0.0.1:${port}/api/state`,
-    env: { PRECIOUS_TOKENS_HOME: ".logs/e2e-home" },
+    // Its own Claude folder too, so the real transcripts stay out of it.
+    env: {
+      PRECIOUS_TOKENS_HOME: ".logs/e2e-home",
+      CLAUDE_CONFIG_DIR: ".logs/e2e-home/claude",
+    },
     reuseExistingServer: false,
     timeout: 30_000,
   },

@@ -15,3 +15,5 @@ export {
   isIdle,
 } from "./view.ts";
 export type { ThemeView } from "./view.ts";
+export { HISTORY_RANGES, isHistoryRange } from "./history.ts";
+export type { History, HistoryPoint, HistoryRange } from "./history.ts";

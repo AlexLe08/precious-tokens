@@ -7,6 +7,7 @@ import {
 } from "./claude-code/history.ts";
 import { createLiveAdapter } from "./claude-code/live.ts";
 import { HistoryDb } from "./history/db.ts";
+import { historyFor } from "./history/query.ts";
 import type { Paths } from "./paths.ts";
 import { startServer } from "./server.ts";
 import { UsageStore } from "./store.ts";
@@ -50,11 +51,16 @@ export async function startDaemon(options: DaemonOptions): Promise<Daemon> {
   }
   try {
     await history?.start();
+    const historyDb = db;
     const server = await startServer({
       store,
       port: options.port,
       dev: options.dev,
       staticDir: options.staticDir,
+      // No store, no route: /api/history is then 404 and charts say so.
+      history: historyDb
+        ? (range) => historyFor(historyDb, "claude-code", range, Date.now())
+        : undefined,
     });
     return {
       url: server.url,

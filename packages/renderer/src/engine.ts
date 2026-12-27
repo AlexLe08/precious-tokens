@@ -6,6 +6,8 @@
 
 import {
   buildThemeView,
+  type History,
+  type HistoryRange,
   type ThemeView,
   type UsageEvent,
   type UsageState,
@@ -27,6 +29,8 @@ export interface EngineOptions {
   reducedMotionQuery?: MediaQueryList | null;
   now?: () => number;
   raf?: (callback: FrameRequestCallback) => number;
+  /** Where themes get token history; none means they get null. */
+  history?: (range: HistoryRange) => Promise<History | null>;
   doc?: Document;
 }
 
@@ -141,6 +145,17 @@ export class ThemeEngine {
         if (generation !== this.#generation) return;
         this.#frameCallbacks.push(callback);
         this.#schedule();
+      },
+      history: async (range) => {
+        if (generation !== this.#generation || !this.#options.history)
+          return null;
+        try {
+          const history = await this.#options.history(range);
+          // The theme may have been switched away from meanwhile.
+          return generation === this.#generation ? history : null;
+        } catch {
+          return null;
+        }
       },
     };
   }

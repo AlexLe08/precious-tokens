@@ -6,7 +6,7 @@ Milestones come from the [product brief](kickoff.md).
 
 ## Now
 
-- M3: Claude Code history adapter (tokens over time, charts).
+- Handover: the owner checks M1 to M3 on their Mac (see `docs/status.md`).
 
 ## Next up
 
@@ -22,6 +22,14 @@ Milestones come from the [product brief](kickoff.md).
 - WidgetKit static widget, theme SDK docs, Linux support, public release.
 
 ## Done
+
+- M3: the Claude Code history adapter reads transcripts incrementally
+  into a local `node:sqlite` store of token counts
+  ([decision 0014](decisions/0014-history-store-in-node-sqlite.md)),
+  so history outlives Claude Code's 30-day cleanup. `GET /api/history`
+  serves it. The Dashboard shows tokens today, the burn rate and a
+  chart over 24 hours, 7 days or 30 days, with a table view and each
+  model's share. The RPG HUD's XP comes from tokens today.
 
 - M2: a theme engine any theme can plug into (one frame loop capped at
   30 fps, paused while the page is hidden, the text layer and
